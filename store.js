@@ -1,4 +1,4 @@
-/* طبقة البيانات: واجهة واحدة بتنفيذين، Supabase لنسخة الجمعية المستقلة، وتخزين صفحة Claude */
+/* طبقة البيانات: واجهة واحدة بثلاثة تنفيذات: Supabase لنسخة الجمعية المستقلة، وتخزين صفحة Claude، والتخزين على الجهاز */
 const EMPTY = () => ({ org: null, profiles: [], steps: [], attachments: [], documents: [], meetings: [], activities: [], finance: [], audit: [], notifications: [] });
 const fail = m => { throw new Error(m); };
 const uid = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
@@ -113,9 +113,13 @@ class CoreStore {
 class SupaStore {
   constructor() { this.state = 'login'; }
   async init() {
+    let role = ''; try { role = JSON.parse(atob(CONFIG.SUPABASE_ANON_KEY.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role; } catch { /* مفتاح بالصيغة الجديدة */ }
+    if (/^\s*sb_secret_/.test(CONFIG.SUPABASE_ANON_KEY) || role === 'service_role') fail('المفتاح في js/config.js سرّي. استبدله بمفتاح Publishable أو anon، وألغِ المفتاح السري من Supabase.');
     await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'; s.onload = ok; s.onerror = () => no(new Error('تعذّر تحميل مكتبة Supabase. تحقق من الاتصال.')); document.head.append(s); });
-    this.sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
-    this.brand = (await this.sb.rpc('public_brand')).data;
+    this.sb = supabase.createClient(new URL(CONFIG.SUPABASE_URL.trim()).origin, CONFIG.SUPABASE_ANON_KEY.trim());
+    const b = await this.sb.rpc('public_brand');
+    if (b.error) fail(/find the function|PGRST202/.test(b.error.message + b.error.code) ? 'القاعدة غير مجهزة. نفّذ ملف supabase/schema.sql في SQL Editor ثم حدّث الصفحة.' : /api key|jwt/i.test(b.error.message) ? 'المفتاح في js/config.js غير صحيح. انسخه من جديد من Supabase.' : 'تعذّر الاتصال بقاعدة الجمعية. تحقق من الاتصال ومن الرابط في js/config.js.');
+    this.brand = b.data;
     this.sb.auth.onAuthStateChange(e => { if (e === 'PASSWORD_RECOVERY') { this.recovery = true; this.state = 'recovery'; this.onchange?.(); } });
     await this.refresh();
   }
@@ -280,3 +284,56 @@ class CloudStore extends CoreStore {
 const canon = v => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : Array.isArray(v) ? v.map(canon) : v;
 const same = (a, b) => a === b || (!!a && !!b && JSON.stringify(canon(JSON.parse(a))) === JSON.stringify(canon(JSON.parse(b))));
 for (const m of ['saveOrg', 'submitStep', 'decideStep', 'openEarly', 'put', 'renew']) CloudStore.prototype[m] = function (...a) { return this.run(() => CoreStore.prototype[m].apply(this, a)); };
+
+/* ---------- على هذا الجهاز: يعمل بفتح index.html مباشرة، بلا خادم ---------- */
+const reqP = q => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+class DeviceStore extends CoreStore {
+  constructor() { super(); this.device = true; }
+  async init() {
+    try {
+      const q = indexedDB.open('masar100-app', 1);
+      q.onupgradeneeded = () => { q.result.createObjectStore('kv'); q.result.createObjectStore('files'); };
+      this.idb = await reqP(q);
+    } catch { fail('المتصفح يمنع حفظ البيانات. افتح الملف في نافذة عادية من Chrome أو Edge، لا في وضع التصفح الخفي.'); }
+    try { this.role = localStorage.getItem('masar100-as'); } catch { /* */ }
+    if (!(this.role in ROLES)) this.role = 'exec';
+    await this.pull(); navigator.storage?.persist?.().catch(() => {});
+  }
+  async pull() { this.db = await reqP(this.idb.transaction('kv').objectStore('kv').get('db')) || EMPTY(); if (this.db.org) this.remind(); }
+  get state() { return this.db.org ? 'ready' : 'setup'; }
+  get me() { return { id: 'device', role: this.role, is_admin: true }; }
+  get canSwitch() { return true; }
+  setRole(r) { this.role = r; try { localStorage.setItem('masar100-as', r); } catch { /* */ } }
+  who(id, role) { return ROLES[role] || 'النظام'; }
+  /* البيانات وملفاتها في عملية حفظ واحدة: تكتمل كلها أو لا يتغير شيء */
+  async run(fn, put, gone = []) {
+    await this.pull(); /* قد تكون نافذة أخرى حفظت بعد فتح هذه */
+    try {
+      const out = await fn(), tx = this.idb.transaction(['kv', 'files'], 'readwrite');
+      const end = new Promise((ok, no) => { tx.oncomplete = ok; tx.onabort = tx.onerror = () => no(new Error(tx.error?.name === 'QuotaExceededError' ? 'لا توجد مساحة كافية على الجهاز. لم يُحفظ التغيير.' : 'تعذّر الحفظ على الجهاز. أعد المحاولة.')); });
+      tx.objectStore('kv').put(JSON.parse(JSON.stringify(this.db)), 'db');
+      if (put) tx.objectStore('files').put(put[1], put[0]);
+      for (const k of gone) if (k) tx.objectStore('files').delete(k);
+      await end; return out;
+    } catch (e) { await this.pull(); throw e; }
+  }
+  attach(type, id, req, file, ref) { const k = file ? uid() : null; return this.run(() => super.attach(type, id, req, file, ref, k), file && [k, file]); }
+  detach(a) { return this.run(() => super.detach(a), null, [a.file_path]); }
+  del(t, id) { return this.run(() => super.del(t, id), null, this.db.attachments.filter(a => a.owner_id === id).map(a => a.file_path)); }
+  async blob(a) { return a.file_path ? await reqP(this.idb.transaction('files').objectStore('files').get(a.file_path)) || null : null; }
+  markRead() { return this.run(() => { for (const n of this.db.notifications) if (!n.read_by.includes('device')) n.read_by.push('device'); }); }
+  async backup() {
+    await this.pull(); const files = {};
+    for (const a of this.db.attachments) { const b = await this.blob(a); if (b) files[a.file_path] = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => no(f.error); f.readAsDataURL(b); }); }
+    return new Blob([JSON.stringify({ app: 'masar100', v: 1, db: this.db, files })], { type: 'application/json' });
+  }
+  async restore(file) {
+    let j; try { j = JSON.parse(await file.text()); } catch { fail('الملف ليس نسخة احتياطية صالحة.'); }
+    if (j?.app !== 'masar100' || !j.db?.org?.name || !Object.keys(EMPTY()).every(k => k === 'org' || Array.isArray(j.db[k]))) fail('الملف ليس نسخة احتياطية من مسار 100.');
+    const blobs = Object.entries(j.files || {}).map(([k, u]) => { const [h1, d] = u.split(','), s = atob(d); return [k, new Blob([Uint8Array.from(s, c => c.charCodeAt(0))], { type: h1.slice(5).split(';')[0] })]; });
+    const tx = this.idb.transaction(['kv', 'files'], 'readwrite'), end = new Promise((ok, no) => { tx.oncomplete = ok; tx.onabort = tx.onerror = () => no(new Error('تعذّرت الاستعادة، ولم تتغير بياناتك.')); });
+    tx.objectStore('files').clear(); for (const [k, b] of blobs) tx.objectStore('files').put(b, k); tx.objectStore('kv').put(j.db, 'db');
+    await end; await this.pull();
+  }
+}
+for (const m of ['saveOrg', 'submitStep', 'decideStep', 'openEarly', 'put', 'renew']) DeviceStore.prototype[m] = function (...a) { return this.run(() => CoreStore.prototype[m].apply(this, a)); };

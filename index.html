@@ -506,6 +506,8 @@ class SupaStore {
   renew(p_old, p) { return this.rpc('renew_document', { p_old, p }); }
   setMember(p_id, p_role, p_admin) { return this.rpc('set_member', { p_id, p_role, p_admin }); }
   markRead() { return this.rpc('mark_read'); }
+  get canSwitch() { return !!this.me?.is_admin; }
+  setRole(r) { return this.setMember(this.me.id, r, true); }
   canAttach(type, id) { return CoreStore.prototype.canAttach.call(this, type, id); }
   async attach(owner_type, owner_id, req, file, ref) {
     let file_path = null;
@@ -1060,7 +1062,7 @@ const A = {
 const delAsk = (t, id) => ask({ title: 'حذف', intro: `سيُحذف «${find(t, id).title}» مع مرفقاته نهائياً.`, ok: 'حذف', danger: 1, run: async () => { await store.del(t, id); return 'تم الحذف.'; } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) A[b.dataset.act](b); });
 document.addEventListener('change', e => {
-  const t = e.target; if (t.id === 'role') { store.setRole(t.value); render(); }
+  const t = e.target; if (t.id === 'role') act(async () => store.setRole(t.value));
   if (t.dataset.mem) { const id = t.dataset.mem; act(() => store.setMember(id, document.getElementById('ro-' + id).value, document.getElementById('ad-' + id)?.checked), 'حُدّثت الصلاحية.'); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'log-q') { ui.log = e.target.value; const p = e.target.selectionStart; render(); const i = $('#log-q'); i.focus(); i.setSelectionRange(p, p); } });

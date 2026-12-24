@@ -7,19 +7,1071 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/styles.css">
+<style>
+:root{color-scheme:light dark;--brand:#0f4c5c;--on:#fff;--bg:light-dark(#fff,#10181b);--soft:light-dark(#f1f4f3,#1a2529);--ink:light-dark(#14211f,#e8efed);--mute:light-dark(#53625f,#a3b3b0);--line:light-dark(#d5dcda,#324146);--link:light-dark(var(--brand),color-mix(in srgb,var(--brand),#fff 58%));--now:#f2b632;
+--red:light-dark(#b3261e,#ff9d94);--red-b:light-dark(#fbe6e4,#43201e);--yel:light-dark(#7a5200,#f5cd72);--yel-b:light-dark(#fdf0cf,#3d3115);--grn:light-dark(#1c6b3c,#86d6a4);--grn-b:light-dark(#e0f2e6,#173425)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Alexandria,"IBM Plex Sans Arabic",Tahoma,sans-serif;line-height:1.3;margin:0;font-weight:700}
+h1{font-size:clamp(26px,3.4vw,36px)}h2{font-size:21px}h3{font-size:16px}
+p{margin:0}a{color:var(--link)}ul{list-style:none;margin:0;padding:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+.boot{padding:20vh 16px;text-align:center;color:var(--mute)}
+.mute{color:var(--mute)}.small{font-size:14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.push{margin-inline-start:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;text-decoration:none;color:var(--ink);font-weight:500}
+.btn:hover{border-color:var(--link)}.btn.go{background:var(--brand);color:var(--on);border-color:var(--brand)}.btn.go:hover{filter:brightness(1.15)}
+.btn.red{color:var(--red)}.btn.sm{padding:6px 12px;font-size:14px}.btn:disabled{opacity:.5;cursor:not-allowed}
+.x{border:0;background:none;min-width:44px;min-height:44px;cursor:pointer;color:var(--mute);border-radius:8px}.x:hover{color:var(--red)}
+.tag{display:inline-block;padding:2px 10px;border-radius:6px;font-size:14px;font-weight:500;background:var(--soft);white-space:nowrap}
+.tag.red{background:var(--red-b);color:var(--red)}.tag.yellow{background:var(--yel-b);color:var(--yel)}.tag.green{background:var(--grn-b);color:var(--grn)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* الهيكل */
+.as{display:flex;align-items:center;gap:8px;font-size:14px}.as select{width:auto;max-width:220px;min-height:40px;border:1px solid #fff6;background:#fff;color:#14211f;padding:4px 10px}
+.top{background:var(--brand);color:var(--on);padding:10px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.top img{width:44px;height:44px;object-fit:contain;border-radius:10px;background:#fff}
+.top b{font:700 17px/1.3 Alexandria,Tahoma,sans-serif;display:block}.top small{opacity:.85;font-size:13px;display:block}
+.top .x{color:inherit;position:relative}.top .x i{position:absolute;top:1px;inset-inline-start:-3px;min-width:19px;padding:0 4px;border-radius:10px;background:var(--now);color:#2b1f00;font:600 13px/19px inherit;font-style:normal}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);align-items:start}
+nav{padding:16px 10px;position:sticky;top:64px;display:grid;gap:2px}
+nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 12px;border-radius:8px;color:var(--ink);text-decoration:none}
+nav a:hover{background:var(--soft)}nav a[aria-current]{background:var(--soft);color:var(--link);font-weight:600}
+main{border-inline-start:1px solid var(--line);min-height:calc(100vh - 64px)}
+.pad{padding:26px clamp(16px,3vw,40px);max-width:1180px}
+.head{display:flex;gap:12px;align-items:start;flex-wrap:wrap;margin-bottom:22px}.head>div{flex:1 1 300px}.head p{color:var(--mute);max-width:62ch}
+section+section,.kpis+section,.card+section{margin-top:34px}section>h2{margin-bottom:12px}
+
+/* لوحة المسار */
+.hero{background:var(--brand);color:var(--on);padding:24px clamp(16px,3vw,40px) 20px}
+.hero .hrow{display:flex;gap:10px 28px;align-items:end;flex-wrap:wrap;max-width:1100px}
+.hero .num{font-size:clamp(54px,8vw,84px);line-height:1}
+.hero p{max-width:52ch}.hero .btn{border-color:transparent;background:var(--now);color:#2b1f00;font-weight:600}
+#road{display:block;width:100%;max-width:1100px;margin-top:14px}
+#road a{cursor:pointer}#road text{fill:var(--on);font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
+.meters{display:grid;gap:14px;flex:1 1 320px}.meters div>span{display:flex;justify-content:space-between}
+.bar{height:12px;border-radius:6px;background:color-mix(in srgb,currentColor 22%,transparent);overflow:hidden}.bar i{display:block;height:100%;background:var(--now);border-radius:6px}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:34px}.cols section+section{margin-top:0}
+
+/* القوائم */
+.list>li,.item{display:flex;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.list>li>.t{flex:1 1 200px}.list b{font-weight:600;display:block}.list small{color:var(--mute);font-size:14px;display:block}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--line)}.dot.red{background:#d63a30}.dot.yellow{background:var(--now)}.dot.green{background:#2f9e5b}
+.empty{background:var(--soft);border-radius:10px;padding:26px 20px;color:var(--mute)}.empty b{color:var(--ink);display:block}
+.phase{margin-top:28px}.phase>h2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:3px solid var(--link);padding-bottom:8px;margin:0}
+.st{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.st:hover b{color:var(--link)}.st b{font-weight:600}.st .o{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--mute)}
+.st.approved .o{background:var(--brand);color:var(--on)}.st.open .o,.st.early .o,.st.returned .o,.st.submitted .o{background:var(--now);color:#2b1f00}.st.locked{color:var(--mute)}
+.req{padding:14px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}.req .f{display:flex;gap:4px 10px;align-items:center;background:var(--soft);border-radius:8px;padding:2px 12px;flex-wrap:wrap}.req .f button:first-child{flex:1 1 150px;text-align:start;border:0;background:none;cursor:pointer;min-height:44px;overflow-wrap:anywhere;color:var(--link)}
+.req.ok h3 svg{color:var(--grn)}.req h3{display:flex;gap:8px;align-items:center;font-family:inherit;font-weight:600}
+.note{border-radius:10px;padding:12px 16px;background:var(--soft);margin-bottom:18px}.note.yellow{background:var(--yel-b)}.note.red{background:var(--red-b)}.note.green{background:var(--grn-b)}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px}.card+.card{margin-top:14px}.card .req:last-child{border:0;padding-bottom:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px}.kpis .num{font-size:38px}.kpis .bar{color:var(--mute);position:relative;overflow:visible;margin:8px 0}.kpis .bar i{background:var(--link)}.kpis .bar.bad i{background:#d63a30}.kpis .bar u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:500;color:var(--mute);font-size:14px}td.n{white-space:nowrap}
+.filters{margin-bottom:14px}.filters button[aria-pressed=true]{background:var(--brand);color:var(--on);border-color:var(--brand)}
+details>summary::after{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-start:4px;flex:none}details[open]>summary::after{transform:rotate(-135deg)}details>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--link)}
+
+/* النماذج والحوارات */
+label{display:grid;gap:4px;font-weight:500}label small{font-weight:400;color:var(--mute);font-size:14px}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 12px;font-size:16px}
+textarea{min-height:88px;resize:vertical}input[type=color]{padding:4px;width:72px!important}input[type=checkbox]{width:22px;height:22px;accent-color:var(--brand);flex:none}
+label.row{display:flex}label.chk{display:flex;gap:10px;align-items:start}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}.form .w{grid-column:1/-1}
+.err{color:var(--red);font-weight:500}.err:empty{display:none}
+dialog{border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--ink);width:min(640px,calc(100vw - 24px));max-height:90vh}dialog::backdrop{background:#0009}
+#dlg form,#dlg .in{padding:22px;display:grid;gap:18px}
+#paper{width:min(860px,calc(100vw - 16px))}#paper .tools{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 14px}
+.sheet{background:#fff;color:#111;color-scheme:light;padding:clamp(18px,5vw,48px);font:16px/1.8 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+#toast{position:fixed;inset-inline:16px;bottom:20px;margin:auto;width:fit-content;max-width:min(560px,calc(100vw - 32px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}#toast.on{opacity:1}
+
+/* الدخول والإعداد */
+.gate{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.gate>.side{background:var(--brand);color:var(--on);padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:18px}
+.gate>.side img{width:110px;height:110px;object-fit:contain;background:#fff;border-radius:22px}
+.gate>.main{padding:clamp(24px,5vw,64px);display:grid;align-content:center;gap:20px;max-width:680px}
+@media(max-width:960px){.shell{display:block}main{border:0}nav{position:static;display:flex;overflow-x:auto;padding:6px 10px;border-bottom:1px solid var(--line);scrollbar-width:none}nav a{flex:none;padding:6px 10px;gap:8px;font-size:15px}}
+@media(max-width:760px){.cols,.gate{grid-template-columns:minmax(0,1fr)}.gate{display:block}.pad{padding-top:20px}.top small,.as span{display:none}.as select{max-width:150px}.top b{font-size:15px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;display:flex;gap:8px}.stack td::before{content:attr(data-l);color:var(--mute);flex:none;width:7.2em;font-size:14px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{body>*:not(#paper){display:none!important}#paper{position:static;display:block;width:100%;max-height:none;overflow:visible}#paper .tools{display:none}.sheet{padding:0}@page{margin:18mm}}
+</style>
 </head>
 <body>
 <div id="app"><p class="boot">جارٍ فتح مسار 100…</p></div>
 <dialog id="dlg" aria-labelledby="dlg-t"></dialog>
 <dialog id="paper" aria-label="معاينة المستند"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="js/config.js"></script>
-<script src="js/plan.js"></script>
-<script src="js/rules.js"></script>
-<script src="js/store.js"></script>
-<script src="js/papers.js"></script>
-<script src="js/app.js"></script>
+<script>
+/* ضع قيم مشروع الجمعية من Supabase > Project Settings > API.
+   استخدم مفتاح anon / publishable فقط، ولا تضع هنا مفتاح service_role إطلاقاً. */
+const CONFIG = {
+  SUPABASE_URL: 'https://zpvnqpfmhhddmiiuymzx.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_5j5zAz5mEewABj-cQGDp7g_6ISOm34L',
+};
+</script>
+<script>
+/* تعريف الخطة: المراحل والخطوات والمتطلبات.
+   c = معيار الحوكمة: compliance الامتثال والالتزام | transparency الشفافية والإفصاح | financial السلامة المالية
+   opt = اختياري لا يمنع الإغلاق. عند تعديل المتطلبات عدّل جدول step_reqs في schema.sql بالمثل. */
+const CRITERIA = {
+  compliance: 'الامتثال والالتزام',
+  transparency: 'الشفافية والإفصاح',
+  financial: 'السلامة المالية',
+};
+const PHASES = [
+  { id: 1, title: 'التأسيس القانوني' },
+  { id: 2, title: 'بناء الهوية المؤسسية' },
+  { id: 3, title: 'التوجه والخطة الاستراتيجية' },
+  { id: 4, title: 'التخطيط التنفيذي والتشغيلي' },
+];
+const R = (key, title, c = 'compliance', opt = false) => ({ key, title, c, opt });
+const STEPS = [
+  { id: 's11', phase: 1, short: 'المقر', title: 'تأمين مقر للمنظمة', min: 20, max: 20, by: ['exec', 'governance'],
+    about: 'مقر مستقل أو احتضان ضمن كيان قائم بعقد مكتوب.',
+    reqs: [R('license', 'نسخة الترخيص'), R('lease', 'عقد المقر أو عقد الاحتضان'), R('nawa', 'إثبات التواصل مع الجهة المشرفة فنياً عبر منصة نوى')] },
+  { id: 's12', phase: 1, short: 'العنوان الوطني', title: 'استخراج العنوان الوطني', min: 1, max: 2, by: ['exec', 'governance'],
+    about: 'يُسجّل عنوان المقر لدى سبل بعد توقيع العقد.',
+    reqs: [R('address', 'إثبات العنوان الوطني (سبل)')] },
+  { id: 's13', phase: 1, short: 'التأمينات', title: 'فتح حساب التأمينات الاجتماعية', min: 1, max: 3, by: ['exec', 'governance', 'finance'],
+    about: 'يحتاج الرقم الوطني الموحد (700) وتفويضاً لموظف مختص.',
+    reqs: [R('n700', 'الرقم الوطني الموحد (700)'), R('gosi_auth', 'خطاب تفويض مسؤول التأمينات'), R('gosi', 'شهادة فتح حساب التأمينات')], tpl: ['auth'] },
+  { id: 's14', phase: 1, short: 'الحساب البنكي', title: 'فتح الحساب البنكي', min: 5, max: 10, by: ['exec', 'finance'],
+    about: 'باسم الجمعية، وبتوقيع المفوضين في محضر مجلس الإدارة.',
+    reqs: [R('bank_auth', 'محضر تفويض المخولين بالتوقيع', 'financial'), R('iban', 'خطاب البنك أو شهادة الآيبان', 'financial')], tpl: ['bank'] },
+  { id: 's21', phase: 2, short: 'الهوية البصرية', title: 'بناء الهوية البصرية', min: 7, max: 10, by: ['exec'],
+    about: 'الشعار والألوان والخطوط ونماذج المراسلات والختم.',
+    reqs: [R('brand', 'دليل الهوية البصرية', 'transparency')] },
+  { id: 's22', phase: 2, short: 'قنوات التواصل', title: 'إطلاق قنوات التواصل الاجتماعي', min: 3, max: 5, by: ['exec'],
+    about: 'حسابات رسمية ببريد الجمعية لا ببريد شخصي.',
+    reqs: [R('social', 'بيانات حسابات التواصل الرسمية', 'transparency')] },
+  { id: 's23', phase: 2, short: 'الموارد البشرية', title: 'الموارد البشرية والهيكل التنظيمي والاستقطاب', min: 7, max: 14, by: ['exec', 'finance'],
+    about: 'هيكل معتمد، ثم أوصاف وظيفية، ثم الاستقطاب.',
+    reqs: [R('org_chart', 'الهيكل التنظيمي'), R('jobs', 'الوصف الوظيفي'), R('hr_policy', 'سياسات الموارد البشرية')], tpl: ['job'] },
+  { id: 's31', phase: 3, short: 'التحليلات', title: 'التحليلات (SWOT / PESTLE / الأثر)', min: 10, max: 14, by: ['exec', 'governance'],
+    about: 'ورش عمل للمؤسسين والمجلس تُوثّق بمحاضر.',
+    reqs: [R('workshops', 'محاضر ورش عمل المؤسسين والمجلس'), R('analysis', 'نماذج التحليل المعبأة')], tpl: ['workshop', 'swot'] },
+  { id: 's32', phase: 3, short: 'التوجه', title: 'بناء التوجه الاستراتيجي', min: 5, max: 7, by: ['exec', 'governance'],
+    about: 'الرؤية والرسالة والقيم والأهداف، ولكل هدف مؤشر.',
+    reqs: [R('strategy', 'وثيقة الخطة الاستراتيجية', 'transparency'), R('kpis', 'مؤشرات الأداء الاستراتيجية', 'transparency')] },
+  { id: 's41', phase: 4, short: 'الخطة التنفيذية', title: 'تحويل الاستراتيجية إلى خطة تنفيذية', min: 10, max: 15, by: ['exec', 'finance'],
+    about: 'كل هدف يتحول إلى مبادرات لها مالك وميزانية ومخاطر.',
+    reqs: [R('initiatives', 'بطاقات المبادرات'), R('risks', 'سجل المخاطر')], tpl: ['initiative', 'risks'] },
+  { id: 's42', phase: 4, short: 'الخطة التشغيلية', title: 'إعداد الخطة التشغيلية', min: 3, max: 5, by: ['exec', 'finance'],
+    about: 'توزيع المبادرات على شهور السنة مع موازنتها.',
+    reqs: [R('op_plan', 'الخطة التشغيلية السنوية'), R('budget', 'الموازنة التقديرية', 'financial')], tpl: ['budget'] },
+  { id: 's43', phase: 4, short: 'الحزمة المكملة', title: 'الحزمة المكملة (المالية، المنح، الحوكمة، الاتصال)', min: 20, max: 30, by: ['exec', 'governance', 'finance'],
+    about: 'السياسات والخطط الداعمة التي تعمل بها الجمعية بعد اليوم المئة.',
+    reqs: [R('fin_policy', 'السياسة المالية', 'financial'), R('gov_policy', 'سياسات الحوكمة'), R('grants', 'خطة المنح', 'financial'), R('comms', 'خطة الاتصال والتسويق', 'transparency')] },
+];
+/* ما قبل الترخيص: المادتان 7 و9 من اللائحة التنفيذية لنظام الجمعيات والمؤسسات الأهلية. بنود متوازية بلا بوابات */
+const PRE = [
+  R('founders', 'كشف المؤسسين وبياناتهم'), R('delegate', 'اسم المفوّض عن المؤسسين وبيانات التواصل'), R('bylaw', 'اللائحة الأساسية وفق نموذج المركز'),
+  R('board1', 'بيانات أعضاء مجلس الإدارة للدورة الأولى'), R('request', 'طلب التأسيس على نموذج المركز'), R('entity', 'موافقات المؤسسين من ذوي الصفة الاعتبارية', 'compliance', true),
+];
+const PRE_HINT = {
+  founders: 'عشرة أشخاص على الأقل. لكل منهم الاسم حسب الهوية ورقمها والمهنة والعنوان الوطني والبريد والجوال.', delegate: 'من يتابع الطلب مع المركز نيابة عن المؤسسين.',
+  bylaw: 'الأهداف والعضوية والانتخاب واختصاصات المجلس ومدة دورته.', request: 'يُقدّم إلكترونياً. أرفق نسخة الطلب أو اكتب رقمه.', entity: 'خطاب موافقة صاحب الصلاحية ومستندات الجهة، إن كان بين المؤسسين جهة غير حكومية.',
+};
+const PRE_TPL = ['founders', 'board1', 'delegate'];
+const DECISION_DAYS = 60, LICENSE_YEARS = 5;
+/* مجموع الحدود القصوى 135 يوماً، فتُوزّع الأيام المستهدفة نسبياً لتنتهي الخطة عند اليوم 100 */
+{
+  const total = STEPS.reduce((a, s) => a + s.max, 0);
+  let run = 0;
+  for (const s of STEPS) { s.from = Math.round(run * 100 / total); run += s.max; s.target = Math.round(run * 100 / total); }
+}
+const SLOTS = {
+  meeting: [R('invite', 'الدعوة'), R('agenda', 'جدول الأعمال'), R('attendance', 'كشف الحضور'), R('minutes', 'المحضر الموقّع'), R('decisions', 'القرارات الصادرة')],
+  activity: [R('invite', 'الدعوة أو الإعلان', 'transparency'), R('agenda', 'برنامج النشاط'), R('attendance', 'كشف الحضور أو المستفيدين'), R('minutes', 'التقرير الختامي الموقّع', 'transparency'), R('decisions', 'القرارات والتوصيات')],
+};
+const ROLES = {
+  board: 'مجلس الإدارة', exec: 'المدير التنفيذي', governance: 'مسؤول الحوكمة', finance: 'المالية والمشاريع والموارد البشرية',
+};
+const CAN = {
+  approve: ['board'],
+  vault: ['governance', 'exec'],
+  meetings: ['governance', 'exec'],
+  activities: ['exec', 'finance'],
+  finance: ['finance', 'exec'],
+  closeActivity: ['exec'],
+};
+const DOC_TYPES = { license: 'ترخيص', bylaw: 'لائحة', policy: 'سياسة', contract: 'عقد', certificate: 'شهادة' };
+const MEETING_KINDS = { board: 'مجلس الإدارة', assembly: 'الجمعية العمومية', committee: 'لجنة' };
+const CADENCE = { board: 3, assembly: 12, committee: 3 }; /* بالأشهر */
+const LIMITS = { admin: 25, donor: 40 };
+const GUIDE_URL = 'https://ncnp.gov.sa/ar/evidence-procedures';
+</script>
+<script>
+/* قواعد العمل: دوال نقية تستخدمها الواجهة والنسخة التجريبية. نظيرتها الملزمة في schema.sql */
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => iso(new Date());
+const parse = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const addMonths = (s, n) => { const d = parse(s), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return iso(d); };
+const daysTo = s => Math.round((parse(s) - parse(today())) / 864e5);
+const quarterOf = s => { const d = parse(s); return `${d.getFullYear()}-Q${Math.floor(d.getMonth() / 3) + 1}`; };
+const quarterEnd = q => { const [y, n] = q.split('-Q').map(Number); return iso(new Date(y, n * 3, 0)); };
+
+const Rules = {
+  licensed: db => !!db.org.start_date,
+  files: (db, type, id) => db.attachments.filter(a => a.owner_type === type && a.owner_id === id),
+  stepReqs: (db, s) => s.reqs.filter(r => !(r.key === 'nawa' && db.org.is_family_fund)),
+  missing(db, type, id, reqs) {
+    const have = new Set(Rules.files(db, type, id).map(a => a.req_key));
+    return reqs.filter(r => !r.opt && !have.has(r.key));
+  },
+  row: (db, id) => db.steps.find(x => x.id === id) || { id, status: 'open' },
+  prevDone(db, id) {
+    const i = STEPS.findIndex(s => s.id === id);
+    return i === 0 || Rules.row(db, STEPS[i - 1].id).status === 'approved';
+  },
+  status(db, id) { /* locked | open | early | submitted | returned | approved */
+    const r = Rules.row(db, id);
+    if (r.status !== 'open') return r.status;
+    if (!Rules.licensed(db)) return 'locked';
+    if (Rules.prevDone(db, id)) return 'open';
+    return r.early_reason ? 'early' : 'locked';
+  },
+  current: db => STEPS.find(s => Rules.row(db, s.id).status !== 'approved'),
+  closed: db => !Rules.current(db),
+  phaseDone: (db, p) => STEPS.filter(s => s.phase === p).every(s => Rules.row(db, s.id).status === 'approved'),
+  day: db => Math.max(1, 1 - daysTo(db.org.start_date)),
+  late: (db, s) => Rules.licensed(db) && Rules.row(db, s.id).status !== 'approved' && Rules.day(db) > s.target,
+  currentDocs: db => db.documents.filter(d => d.status === 'current'),
+  docLevel(d) { /* expired | red | yellow | green | ok | none */
+    if (!d.due_date) return 'none';
+    const n = daysTo(d.due_date);
+    return n < 0 ? 'expired' : n <= 7 ? 'red' : n <= 30 ? 'yellow' : n <= 90 ? 'green' : 'ok';
+  },
+  /* سبب منع النشاط، أو نص فارغ */
+  activityBlock(db, groupId, date, isNew = true) {
+    if (!Rules.phaseDone(db, 1)) return 'الأنشطة مقفولة حتى يُعتمد التأسيس القانوني كاملاً.';
+    const d = Rules.currentDocs(db).find(x => x.group_id === groupId);
+    if (!d) return 'اختر الترخيص المرتبط بالنشاط.';
+    if (isNew && d.due_date && daysTo(d.due_date) < 0) return `«${d.title}» منتهٍ. جدّده في الخزينة ثم سجّل النشاط.`;
+    if (d.due_date && date && date > d.due_date) return `تاريخ النشاط بعد انتهاء «${d.title}».`;
+    return '';
+  },
+  ratios(f) {
+    const pct = (a, b) => b > 0 ? a / b * 100 : null;
+    return { admin: pct(f.admin_expense, f.total_expense), donor: pct(f.top_donor, f.total_revenue), reserve: f.total_expense > 0 ? f.reserve / (f.total_expense / 3) : null };
+  },
+  lastQuarter() { return quarterOf(addDays(addMonths(today().slice(0, 8) + '01', -((parse(today()).getMonth() % 3))), -1)); },
+  /* دورة الامتثال: موعد كل اجتماع وتقرير دوري */
+  cadence(db) {
+    const base = db.org.plan_closed_at ? db.org.plan_closed_at.slice(0, 10) : db.org.start_date;
+    const out = Object.entries(CADENCE).map(([k, m]) => {
+      const done = db.meetings.filter(x => x.kind === k && x.status !== 'planned').map(x => x.date).sort();
+      const planned = db.meetings.filter(x => x.kind === k && x.status === 'planned').map(x => x.date).sort()[0];
+      const last = done.at(-1);
+      return { key: k, title: k === 'committee' ? 'اجتماع اللجان' : k === 'board' ? 'اجتماع مجلس الإدارة' : 'اجتماع الجمعية العمومية', last, planned, due: addMonths(last || base, m) };
+    });
+    const q = Rules.lastQuarter(), has = db.finance.some(f => f.quarter === q);
+    const dueQ = has ? quarterOf(today()) : q;
+    /* لا يُطلب تقرير ربع انتهى قبل ترخيص الجمعية */
+    const real = quarterEnd(dueQ) < db.org.start_date ? quarterOf(today()) : dueQ;
+    out.push({ key: 'finance', title: `التقرير المالي ${qName(real)}`, last: has ? quarterEnd(q) : null, due: addDays(quarterEnd(real), 30) });
+    return out;
+  },
+  /* كل ما يحتاج تصرفاً الآن، مرتباً حسب الخطورة */
+  alerts(db) {
+    const a = [];
+    for (const d of Rules.currentDocs(db)) {
+      const l = Rules.docLevel(d), n = d.due_date ? daysTo(d.due_date) : 0;
+      const w = d.due_kind === 'review' ? 'موعد مراجعة' : 'انتهاء';
+      if (l === 'expired') a.push({ level: 'red', sort: n - 1000, title: d.due_kind === 'review' ? `فات موعد مراجعة «${d.title}»` : `انتهى «${d.title}»`, sub: d.type === 'license' ? 'الأنشطة المرتبطة به مقفولة' : `منذ ${nDays(-n)}`, go: 'vault' });
+      else if (['red', 'yellow', 'green'].includes(l)) a.push({ level: l, sort: n, title: `${w} «${d.title}»`, sub: n === 0 ? 'اليوم' : `بعد ${nDays(n)}`, go: 'vault' });
+    }
+    for (const m of db.meetings.filter(x => x.status === 'held')) {
+      const k = Rules.missing(db, 'meeting', m.id, SLOTS.meeting).length;
+      a.push({ level: k ? 'yellow' : 'green', sort: -5, title: m.title, sub: k ? `ينقصه ${nFiles(k)}` : 'مكتمل وجاهز للإغلاق', go: 'meetings' });
+    }
+    for (const x of db.activities.filter(x => x.status === 'done')) {
+      const k = Rules.missing(db, 'activity', x.id, SLOTS.activity).length;
+      a.push({ level: k ? 'yellow' : 'green', sort: -4, title: x.title, sub: k ? `ينقصه ${nFiles(k)}` : 'مكتمل وجاهز للإغلاق', go: 'activities' });
+    }
+    if (Rules.closed(db)) for (const c of Rules.cadence(db)) {
+      const n = daysTo(c.due);
+      if (n <= 30 && !(c.planned && c.planned >= today())) a.push({ level: n < 0 ? 'red' : 'yellow', sort: n, title: c.title, sub: n < 0 ? `متأخر ${nDays(-n)}` : n === 0 ? 'يستحق اليوم' : `يستحق بعد ${nDays(n)}`, go: c.key === 'finance' ? 'finance' : 'meetings' });
+    }
+    else if (!Rules.licensed(db)) {
+      if (db.org.applied_at) { const n = daysTo(addDays(db.org.applied_at, DECISION_DAYS)); if (n <= 7) a.push({ level: 'yellow', sort: -7, title: 'قرار الترخيص', sub: n < 0 ? `مضت ${nDays(DECISION_DAYS - n)} على اكتمال الطلب. تابع مع المركز` : 'اقتربت نهاية مدة الستين يوماً', go: 'home' }); }
+    }
+    else {
+      for (const s of STEPS.filter(s => Rules.row(db, s.id).status === 'submitted')) a.push({ level: 'yellow', sort: -6, title: s.title, sub: 'بانتظار اعتماد المجلس' + (Rules.late(db, s) ? `، ومتأخرة ${nDays(Rules.day(db) - s.target)}` : ''), go: 'step-' + s.id });
+      const c = Rules.current(db);
+      if (Rules.late(db, c) && Rules.row(db, c.id).status !== 'submitted') a.push({ level: 'red', sort: -7, title: c.title, sub: `متأخرة ${nDays(Rules.day(db) - c.target)} عن اليوم المستهدف`, go: 'step-' + c.id });
+    }
+    const f = [...db.finance].sort((x, y) => x.quarter < y.quarter ? 1 : -1)[0];
+    if (f) {
+      const r = Rules.ratios(f);
+      if (r.admin >= LIMITS.admin) a.push({ level: 'yellow', sort: 50, title: 'المصاريف الإدارية', sub: `${r.admin.toFixed(1)}%، والمفضّل أقل من ${LIMITS.admin}%`, go: 'finance' });
+      if (r.donor >= LIMITS.donor) a.push({ level: 'yellow', sort: 51, title: 'الاعتماد على مانح واحد', sub: `${r.donor.toFixed(1)}%، والمفضّل أقل من ${LIMITS.donor}%`, go: 'finance' });
+    }
+    const o = { red: 0, yellow: 1, green: 2 };
+    return a.sort((x, y) => o[x.level] - o[y.level] || x.sort - y.sort);
+  },
+  /* حقيبة الحوكمة: كل بند متوقع ومرفقه، مصنفاً على المعايير */
+  bag(db) {
+    const items = [];
+    const add = (type, id, r, src) => items.push({ c: r.c, title: r.title, src, files: Rules.files(db, type, id).filter(a => a.req_key === r.key) });
+    for (const r of PRE) if (Rules.licensed(db) || r.opt ? Rules.files(db, 'pre', 'pre').some(a => a.req_key === r.key) : true) add('pre', 'pre', r, 'ما قبل الترخيص');
+    if (Rules.licensed(db)) for (const s of STEPS) for (const r of Rules.stepReqs(db, s)) if (!r.opt) add('step', s.id, r, s.title);
+    for (const m of db.meetings.filter(m => m.status !== 'planned')) for (const r of SLOTS.meeting) add('meeting', m.id, r, m.title);
+    for (const m of db.activities.filter(m => m.status !== 'planned')) for (const r of SLOTS.activity) add('activity', m.id, r, m.title);
+    for (const d of Rules.currentDocs(db)) {
+      const bad = d.due_kind === 'expiry' && Rules.docLevel(d) === 'expired';
+      items.push({ c: d.criterion, title: d.title, src: 'خزينة التراخيص والسياسات', files: Rules.files(db, 'document', d.id), bad: bad && 'منتهٍ' });
+    }
+    for (const f of db.finance) items.push({ c: 'financial', title: `التقرير المالي ${qName(f.quarter)}`, src: 'المؤشرات المالية', files: Rules.files(db, 'finance', f.id) });
+    return items.map(i => ({ ...i, ok: i.files.length > 0 && !i.bad }));
+  },
+  readiness(items) { return items.length ? Math.round(items.filter(i => i.ok).length / items.length * 100) : 0; },
+};
+/* صياغة الأعداد بالعربية */
+const nWord = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? `${n} ${few}` : `${n} ${many}`;
+const nDays = n => nWord(n, 'يوم واحد', 'يومين', 'أيام', 'يوماً');
+const nFiles = n => nWord(n, 'مرفق واحد', 'مرفقان', 'مرفقات', 'مرفقاً');
+const qName = q => { const [y, n] = q.split('-Q'); return `للربع ${['الأول', 'الثاني', 'الثالث', 'الرابع'][n - 1]} ${y}`; };
+if (typeof module !== 'undefined') module.exports = { Rules };
+</script>
+<script>
+/* طبقة البيانات: واجهة واحدة بثلاثة تنفيذات: Supabase لنسخة الجمعية المستقلة، وتخزين صفحة Claude، والتخزين على الجهاز */
+const EMPTY = () => ({ org: null, profiles: [], steps: [], attachments: [], documents: [], meetings: [], activities: [], finance: [], audit: [], notifications: [] });
+const fail = m => { throw new Error(m); };
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16));
+const MAX_FILE = 25 * 1024 * 1024;
+const extOf = n => (/\.([a-z0-9]{1,8})$/i.exec(n) || [, 'bin'])[1].toLowerCase();
+
+/* ---------- القواعد المشتركة: تعدّل this.db ثم يتولى الصنف الوارث الحفظ ---------- */
+class CoreStore {
+  constructor() { this.db = EMPTY(); this.role = null; }
+  log(action, entity, label, detail) { this.db.audit.unshift({ id: uid(), at: new Date().toISOString(), actor: this.me.id, actor_role: this.role, action, entity, label, detail: detail || null }); }
+  need(ok, m = 'ليست لديك صلاحية لهذا الإجراء.') { if (!ok) fail(m); }
+
+  async saveOrg(o) {
+    this.need(this.me.is_admin || !this.db.org, 'تعديل بيانات الجمعية لمسؤول النظام فقط.');
+    if (!o.start_date && this.db.steps.some(s => s.status !== 'open')) fail('بدأت الخطة، فلا يمكن حذف تاريخ بدايتها.');
+    this.db.org = { ...(this.db.org || { plan_closed_at: null }), ...o, reserve_target: +o.reserve_target || 3 };
+    for (const k in this.db.org) if (this.db.org[k] === '') this.db.org[k] = null;
+    this.log('حفظ', 'بيانات الجمعية', o.name); this.remind();
+  }
+  canAttach(type, id) {
+    const db = this.db, r = this.role;
+    if (type === 'pre') return !Rules.licensed(db) && ['exec', 'governance'].includes(r);
+    if (type === 'step') return STEPS.find(s => s.id === id).by.includes(r) && ['open', 'early', 'returned'].includes(Rules.status(db, id)) && (Rules.prevDone(db, id) || !!Rules.row(db, id).early_reason);
+    if (type === 'meeting') return CAN.meetings.includes(r) && db.meetings.some(m => m.id === id && m.status !== 'closed');
+    if (type === 'activity') return CAN.activities.includes(r) && db.activities.some(a => a.id === id && a.status !== 'closed' && !Rules.activityBlock(db, a.license_group, a.date, false));
+    if (type === 'document') return CAN.vault.includes(r) && db.documents.some(d => d.id === id && d.status === 'current');
+    return CAN.finance.includes(r);
+  }
+  async attach(type, id, req, file, ref, path) {
+    this.need(this.canAttach(type, id), 'هذا العنصر مقفول أو خارج صلاحيتك.');
+    const a = { id: uid(), owner_type: type, owner_id: id, req_key: req.key, title: req.title, file_name: file?.name || null, file_size: file?.size || null, file_path: path || null, ref_text: ref || null, created_by: this.me.id, created_role: this.role, created_at: new Date().toISOString() };
+    this.db.attachments.push(a); this.log('إضافة', 'مرفق', req.title, a.file_name || ref);
+  }
+  async detach(a) {
+    this.need(this.canAttach(a.owner_type, a.owner_id), 'هذا العنصر مقفول أو خارج صلاحيتك.');
+    this.db.attachments = this.db.attachments.filter(x => x.id !== a.id);
+    this.log('حذف', 'مرفق', a.title, a.file_name);
+  }
+  upd(id, p) { let r = this.db.steps.find(x => x.id === id); if (!r) this.db.steps.push(r = { id, status: 'open' }); Object.assign(r, p); }
+  async submitStep(id) {
+    const s = STEPS.find(x => x.id === id);
+    this.need(this.canAttach('step', id), 'الخطوة ليست مفتوحة لك.');
+    if (Rules.missing(this.db, 'step', id, Rules.stepReqs(this.db, s)).length) fail('أكمل المرفقات المطلوبة أولاً.');
+    this.upd(id, { status: 'submitted', submitted_at: new Date().toISOString() }); this.log('رفع للاعتماد', 'خطوة', s.title);
+  }
+  async decideStep(id, ok, note) {
+    const s = STEPS.find(x => x.id === id);
+    this.need(this.role === 'board', 'اعتماد البوابات لمجلس الإدارة فقط.');
+    if (Rules.row(this.db, id).status !== 'submitted') fail('الخطوة لم تُرفع للاعتماد.');
+    if (ok && !Rules.prevDone(this.db, id)) fail('اعتمد الخطوة السابقة أولاً.');
+    if (!ok && !note) fail('اكتب سبب الإعادة.');
+    this.upd(id, ok ? { status: 'approved', approved_at: new Date().toISOString(), note: note || null } : { status: 'returned', note });
+    if (ok && Rules.closed(this.db)) this.db.org.plan_closed_at = new Date().toISOString();
+    this.log(ok ? 'اعتماد' : 'إعادة', 'خطوة', s.title, note); this.remind();
+  }
+  async openEarly(id, reason) {
+    this.need(this.role === 'board', 'الفتح الاستثنائي لمجلس الإدارة فقط.');
+    if (!Rules.licensed(this.db)) fail('سجّل الترخيص أولاً.');
+    if (!reason) fail('اكتب سبب الفتح الاستثنائي.');
+    this.upd(id, { early_reason: reason }); this.log('فتح استثنائي', 'خطوة', STEPS.find(x => x.id === id).title, reason);
+  }
+  async put(table, row) {
+    const db = this.db, names = { meetings: 'اجتماع', activities: 'نشاط', documents: 'وثيقة', finance: 'تقرير مالي' };
+    this.need(CAN[table === 'documents' ? 'vault' : table].includes(this.role));
+    const old = row.id && db[table].find(x => x.id === row.id), next = { ...old, ...row };
+    if (table === 'finance' && db.finance.some(f => f.quarter === next.quarter && f.id !== next.id)) fail('يوجد تقرير لهذا الربع. افتحه للتعديل.');
+    if (table === 'meetings' || table === 'activities') {
+      const type = table === 'meetings' ? 'meeting' : 'activity';
+      if (old?.status === 'closed') fail('العنصر مغلق.');
+      if (next.status !== 'planned' && next.date > today()) fail('التاريخ لم يحن بعد.');
+      if (type === 'activity') {
+        const b = Rules.activityBlock(db, next.license_group, next.date, !old || next.status === 'planned'); if (b) fail(b);
+        if (next.status === 'closed') this.need(CAN.closeActivity.includes(this.role), 'إغلاق النشاط للمدير التنفيذي.');
+      }
+      if (next.status === 'closed' && Rules.missing(db, type, next.id, SLOTS[type]).length) fail('أكمل المرفقات الخمسة قبل الإغلاق.');
+    }
+    const act = !old ? 'إضافة' : old.status !== next.status ? { closed: 'إغلاق', held: 'تسجيل انعقاد', done: 'تسجيل تنفيذ' }[next.status] || 'تعديل' : 'تعديل';
+    if (old) Object.assign(old, row);
+    else { next.id = uid(); if (table === 'documents') Object.assign(next, { group_id: uid(), version: 1, status: 'current' }); db[table].push(next); }
+    this.log(act, names[table], next.title || next.quarter); this.remind();
+    return next.id;
+  }
+  async renew(oldId, p) {
+    this.need(CAN.vault.includes(this.role));
+    const o = this.db.documents.find(d => d.id === oldId); if (o.status !== 'current') fail('هذه النسخة مؤرشفة.');
+    o.status = 'archived'; const id = uid();
+    this.db.documents.push({ ...o, ...p, id, version: o.version + 1, status: 'current', type: o.type });
+    this.log('أرشفة نسخة', 'وثيقة', o.title); this.log('إضافة', 'وثيقة', p.title); this.remind(); return id;
+  }
+  async del(table, id) {
+    this.need(CAN[table].includes(this.role));
+    const r = this.db[table].find(x => x.id === id); if (r.status !== 'planned') fail('لا يُحذف عنصر منفّذ.');
+    this.db[table] = this.db[table].filter(x => x.id !== id);
+    this.db.attachments = this.db.attachments.filter(a => a.owner_id !== id);
+    this.log('حذف', table === 'meetings' ? 'اجتماع' : 'نشاط', r.title);
+  }
+  remind() {
+    const db = this.db, add = n => db.notifications.some(x => x.id === n.id) || db.notifications.push({ ...n, at: new Date().toISOString(), read_by: [] });
+    for (const d of Rules.currentDocs(db)) {
+      const l = Rules.docLevel(d); if (l === 'none' || l === 'ok') continue;
+      const rev = d.due_kind === 'review';
+      add({ id: `doc:${d.id}:${d.due_date}:${l}`, level: l === 'expired' ? 'red' : l, title: `${l === 'expired' ? (rev ? 'فات موعد مراجعة' : 'انتهى') : (rev ? 'اقترب موعد مراجعة' : 'اقترب انتهاء')} «${d.title}»`, sub: `التاريخ: ${d.due_date}`, go: 'vault' });
+    }
+    if (Rules.closed(db)) for (const c of Rules.cadence(db)) {
+      const n = daysTo(c.due);
+      if (n <= 30 && !(c.planned >= today())) add({ id: `due:${c.key}:${c.due}:${n < 0}`, level: n < 0 ? 'red' : 'yellow', title: `موعد ${c.title}`, sub: `يستحق في ${c.due}`, go: c.key === 'finance' ? 'finance' : 'meetings' });
+    }
+  }
+}
+
+/* ---------- Supabase ---------- */
+class SupaStore {
+  constructor() { this.state = 'login'; }
+  async init() {
+    let role = ''; try { role = JSON.parse(atob(CONFIG.SUPABASE_ANON_KEY.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role; } catch { /* مفتاح بالصيغة الجديدة */ }
+    if (/^\s*sb_secret_/.test(CONFIG.SUPABASE_ANON_KEY) || role === 'service_role') fail('المفتاح في js/config.js سرّي. استبدله بمفتاح Publishable أو anon، وألغِ المفتاح السري من Supabase.');
+    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'; s.onload = ok; s.onerror = () => no(new Error('تعذّر تحميل مكتبة Supabase. تحقق من الاتصال.')); document.head.append(s); });
+    this.sb = supabase.createClient(new URL(CONFIG.SUPABASE_URL.trim()).origin, CONFIG.SUPABASE_ANON_KEY.trim());
+    const b = await this.sb.rpc('public_brand');
+    if (b.error) fail(/find the function|PGRST202/.test(b.error.message + b.error.code) ? 'القاعدة غير مجهزة. نفّذ ملف supabase/schema.sql في SQL Editor ثم حدّث الصفحة.' : /api key|jwt/i.test(b.error.message) ? 'المفتاح في js/config.js غير صحيح. انسخه من جديد من Supabase.' : 'تعذّر الاتصال بقاعدة الجمعية. تحقق من الاتصال ومن الرابط في js/config.js.');
+    this.brand = b.data;
+    this.sb.auth.onAuthStateChange(e => { if (e === 'PASSWORD_RECOVERY') { this.recovery = true; this.state = 'recovery'; this.onchange?.(); } });
+    await this.refresh();
+  }
+  ok({ data, error }) {
+    if (!error) return data;
+    const m = error.message || '';
+    if (/row-level security/.test(m)) fail('هذا العنصر مقفول أو خارج صلاحيتك.');
+    if (/finance_quarter_key/.test(m)) fail('يوجد تقرير لهذا الربع. افتحه للتعديل.');
+    if (/Invalid login/.test(m)) fail('البريد أو كلمة المرور غير صحيحة.');
+    if (/not confirmed/.test(m)) fail('أكّد بريدك من الرسالة المرسلة إليك أولاً.');
+    if (/already registered/.test(m)) fail('هذا البريد مسجّل. سجّل الدخول.');
+    fail(m);
+  }
+  async refresh() {
+    const { data: { session } } = await this.sb.auth.getSession();
+    if (!session) { this.state = 'login'; return; }
+    if (this.recovery) { this.state = 'recovery'; return; }
+    const q = t => this.sb.from(t).select('*');
+    this.me = this.ok(await q('profiles').eq('id', session.user.id).single());
+    if (!this.me.role) { this.state = 'pending'; return; }
+    const org = this.ok(await q('org').maybeSingle());
+    if (org && !this.reminded) { this.ok(await this.sb.rpc('run_reminders')); this.reminded = true; }
+    const T = ['profiles', 'steps', 'attachments', 'documents', 'meetings', 'activities', 'finance'];
+    const rs = await Promise.all([...T.map(t => this.all(t)), q('audit').order('id', { ascending: false }).limit(500), q('notifications').order('at', { ascending: false }).limit(100)]);
+    this.db = { org }; T.forEach((t, i) => this.db[t] = rs[i]);
+    this.db.audit = this.ok(rs[T.length]); this.db.notifications = this.ok(rs[T.length + 1]);
+    this.role = this.me.role; this.state = org ? 'ready' : 'setup';
+  }
+  async all(t) { /* Supabase يعيد 1000 صف كحد أقصى لكل طلب */
+    const out = [];
+    for (let i = 0; ; i += 1000) { const d = this.ok(await this.sb.from(t).select('*').order('id').range(i, i + 999)); out.push(...d); if (d.length < 1000) return out; }
+  }
+  async signIn(email, password) { this.ok(await this.sb.auth.signInWithPassword({ email, password })); await this.refresh(); }
+  async signUp(email, password, full_name) { const d = this.ok(await this.sb.auth.signUp({ email, password, options: { data: { full_name } } })); await this.refresh(); return !!d.session; }
+  async resetPassword(email) { this.ok(await this.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })); }
+  async newPassword(password) { this.ok(await this.sb.auth.updateUser({ password })); this.recovery = false; await this.refresh(); }
+  async signOut() { await this.sb.auth.signOut(); this.reminded = false; this.state = 'login'; }
+  async rpc(f, a) { const d = this.ok(await this.sb.rpc(f, a)); await this.refresh(); return d; }
+  saveOrg(p) { return this.rpc('save_org', { p }); }
+  submitStep(p_id) { return this.rpc('submit_step', { p_id }); }
+  decideStep(p_id, p_ok, p_note) { return this.rpc('decide_step', { p_id, p_ok, p_note }); }
+  openEarly(p_id, p_reason) { return this.rpc('open_early', { p_id, p_reason }); }
+  renew(p_old, p) { return this.rpc('renew_document', { p_old, p }); }
+  setMember(p_id, p_role, p_admin) { return this.rpc('set_member', { p_id, p_role, p_admin }); }
+  markRead() { return this.rpc('mark_read'); }
+  canAttach(type, id) { return CoreStore.prototype.canAttach.call(this, type, id); }
+  async attach(owner_type, owner_id, req, file, ref) {
+    let file_path = null;
+    if (file) { file_path = `${owner_type}/${owner_id}/${uid()}.${extOf(file.name)}`; this.ok(await this.sb.storage.from('attachments').upload(file_path, file)); }
+    const r = await this.sb.from('attachments').insert({ owner_type, owner_id, req_key: req.key, title: req.title, file_name: file?.name || null, file_size: file?.size || null, file_path, ref_text: ref || null });
+    if (r.error && file_path) await this.sb.storage.from('attachments').remove([file_path]);
+    this.ok(r); await this.refresh();
+  }
+  async detach(a) {
+    const d = this.ok(await this.sb.from('attachments').delete().eq('id', a.id).select());
+    if (!d.length) fail('هذا العنصر مقفول أو خارج صلاحيتك.');
+    if (a.file_path) await this.sb.storage.from('attachments').remove([a.file_path]);
+    await this.refresh();
+  }
+  async blob(a) { return a.file_path ? this.ok(await this.sb.storage.from('attachments').download(a.file_path)) : null; }
+  async put(table, row) {
+    const c = { ...row }; for (const k in c) if (c[k] === '') c[k] = null;
+    const { id, ...v } = c, t = this.sb.from(table);
+    const d = this.ok(await (id ? t.update(v).eq('id', id).select() : t.insert(v).select()));
+    if (!d.length) fail('هذا العنصر مقفول أو خارج صلاحيتك.');
+    await this.refresh(); return d[0].id;
+  }
+  async del(table, id) {
+    const paths = this.db.attachments.filter(a => a.owner_id === id && a.file_path).map(a => a.file_path);
+    this.ok(await this.sb.from(table).delete().eq('id', id));
+    if (paths.length) await this.sb.storage.from('attachments').remove(paths);
+    await this.refresh();
+  }
+}
+
+/* ---------- تخزين صفحة Claude ---------- */
+const COLS = ['org', 'members', 'steps', 'attachments', 'documents', 'meetings', 'activities', 'finance', 'audit'];
+const DOC_EXT = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', csv: 'text/csv', txt: 'text/plain' };
+class CloudStore extends CoreStore {
+  constructor() { super(); this.seen = Object.fromEntries(COLS.map(c => [c, new Map()])); this.names = {}; this.queue = {}; this.accept = Object.keys(DOC_EXT).map(x => '.' + x).join(); this.fileHint = 'PDF أو صورة أو CSV، حتى 25 ميجابايت. احفظ ملفات Word وExcel بصيغة PDF أولاً.'; }
+  async init() {
+    const [d, u, a] = await Promise.all(['db', 'user', 'assets'].map(n => window.claude.use(n)));
+    if (!d) fail('لا يمكن الوصول إلى البيانات. سجّل الدخول إلى Claude ثم افتح الصفحة من جديد.');
+    this.d = d; this.u = u; this.a = a;
+    this.uid = await u?.id() || null; this.owner = await u?.isOwner() || false;
+    const slow = setTimeout(() => { const b = $('.boot'); if (b) b.textContent = 'الاتصال بالبيانات أبطأ من المعتاد. ننتظر الرد…'; }, 10000);
+    try {
+      await Promise.all(COLS.map(c => new Promise((ok, no) => {
+        const col = d.collection(c), q = c === 'audit' ? col.orderBy('at', 'desc').limit(500) : col;
+        q.onSnapshot(s => { if (s.metadata.fromCache && !this.ready) return; if (this.writing) this.queue[c] = s; else this.take(c, s); ok(); if (this.ready) this.changed(); },
+          e => { no(new Error('تعذّر الاتصال بالبيانات. أغلق الصفحة وافتحها من جديد.')); if (this.ready) toast('انقطع الاتصال بالبيانات. أعد فتح الصفحة قبل المتابعة.'); });
+      })));
+    } finally { clearTimeout(slow); }
+    this.rebuild(); await this.resolve(); this.ready = true;
+  }
+  take(c, s) { this.seen[c] = new Map(s.docs.map(x => [x.id, JSON.stringify(x.data())])); if (this.ready) this.rebuild(); }
+  changed() { this.resolve().then(() => this.onchange?.(true)); }
+  /* من آخر حالة مؤكدة إلى this.db */
+  rebuild() {
+    const rows = c => [...this.seen[c]].map(([id, j]) => ({ ...JSON.parse(j), id })), db = EMPTY();
+    for (const c of COLS) if (c !== 'org' && c !== 'members') db[c] = rows(c);
+    db.audit.sort((a, b) => a.at < b.at ? 1 : -1); db.attachments.sort((a, b) => a.created_at < b.created_at ? -1 : 1);
+    db.profiles = rows('members'); db.org = rows('org').find(o => o.id === 'main') || null; this.db = db;
+    if (this.owner) { let r; try { r = localStorage.getItem('masar100-as'); } catch { /* */ } this.role = this.role || (r in ROLES ? r : 'exec'); }
+    else this.role = db.profiles.find(m => m.id === this.uid)?.role || null;
+    if (!db.org) return;
+    if (Rules.closed(db)) db.org.plan_closed_at = db.steps.map(s => s.approved_at).sort().at(-1);
+    this.remind();
+  }
+  remind() { super.remind(); let k = []; try { k = JSON.parse(localStorage.getItem('masar100-read') || '[]'); } catch { /* */ } for (const n of this.db.notifications) if (k.includes(n.id) || this.readNow?.has(n.id)) n.read_by = [this.me.id]; }
+  get state() { return !this.db.org ? 'setup' : this.role ? 'ready' : 'pending'; }
+  get me() { return { id: this.uid, role: this.role, is_admin: this.owner }; }
+  get canSwitch() { return this.owner; }
+  setRole(r) { this.role = r; try { localStorage.setItem('masar100-as', r); } catch { /* */ } }
+  async resolve() {
+    const ids = [...new Set([this.uid, ...this.db.profiles.map(p => p.id), ...this.db.audit.map(a => a.actor), ...this.db.attachments.map(a => a.created_by)].filter(Boolean))];
+    if (this.u && ids.length) { const p = await this.u.profiles(ids); for (const i of ids) this.names[i] = p[i]?.name || ''; }
+  }
+  who(id, role) { return [this.names[id], ROLES[role]].filter(Boolean).join('، ') || 'عضو'; }
+  /* يكتب الفروق فقط، والسجل آخرها */
+  async flush() {
+    const strip = (c, r) => { const { id, ...v } = r; if (c === 'org') delete v.plan_closed_at; return JSON.stringify(v); }, jobs = [];
+    for (const c of COLS) {
+      const now = new Map((c === 'org' ? this.db.org ? [{ ...this.db.org, id: 'main' }] : [] : c === 'members' ? this.db.profiles : this.db[c]).map(r => [r.id, strip(c, r)]));
+      for (const [id, j] of now) if (!same(this.seen[c].get(id), j)) jobs.push([c, id, j]);
+      if (c !== 'audit' && c !== 'org') for (const id of this.seen[c].keys()) if (!now.has(id)) jobs.push([c, id, null]);
+    }
+    for (const [c, id, j] of jobs) {
+      const ref = this.d.doc(`${c}/${id}`), go = () => j ? ref.set(JSON.parse(j)) : ref.delete();
+      try { await go(); } catch (e) { if (e.code !== 'unavailable') throw e; await new Promise(r => setTimeout(r, 600 + Math.random() * 600)); await go(); }
+      j ? this.seen[c].set(id, j) : this.seen[c].delete(id);
+    }
+  }
+  async run(fn) {
+    if (this.writing) fail('انتظر حتى يكتمل الحفظ السابق.');
+    this.writing = true;
+    try { const r = await fn(); await this.flush(); return r; }
+    catch (e) { fail({ quota_exceeded: 'امتلأت مساحة التخزين. لم يُحفظ التغيير.', invalid_argument: 'لا تملك صلاحية الحفظ هنا. اطلب من مالك الصفحة رفع مستوى وصولك.', unavailable: 'تعذّر الاتصال، ولم يكتمل الحفظ. أعد المحاولة.', revoked: 'انقطع الوصول إلى البيانات. أعد فتح الصفحة.', resource_exhausted: 'طلبات كثيرة. انتظر قليلاً ثم أعد المحاولة.' }[e?.code] || e?.message || 'تعذّر الحفظ.'); }
+    finally { this.writing = false; const q = this.queue; this.queue = {}; for (const c in q) this.take(c, q[c]); this.rebuild(); await this.resolve(); }
+  }
+  async attach(type, id, req, file, ref) {
+    let up = null;
+    if (file) {
+      this.need(this.canAttach(type, id), 'هذا العنصر مقفول أو خارج صلاحيتك.');
+      if (!this.a) fail('رفع الملفات لمن مستواه «محرر» في مشاركة الصفحة. اكتب رقماً مرجعياً، أو اطلب رفع مستواك.');
+      const mime = DOC_EXT[extOf(file.name)]; if (!mime) fail('هذا النوع غير مدعوم. احفظ الملف بصيغة PDF ثم أرفقه.');
+      try { up = await this.a.upload(file, { type: mime }); } catch (e) { fail({ too_large: 'الملف أكبر من المسموح.', unsupported_type: e.message, quota_or_state: 'امتلأت مساحة الملفات.', invalid_request: 'الملف فارغ أو ترميزه غير مدعوم.' }[e.code] || 'تعذّر رفع الملف. أعد المحاولة.'); }
+    }
+    try { await this.run(() => super.attach(type, id, req, file, ref, up?.id)); } catch (e) { if (up) this.a.delete(up.id).catch(() => {}); throw e; }
+  }
+  async drop(paths) { for (const p of paths) if (p) await this.a?.delete(p).catch(() => {}); }
+  async detach(a) { await this.run(() => super.detach(a)); await this.drop([a.file_path]); }
+  async del(t, id) { const p = this.db.attachments.filter(a => a.owner_id === id).map(a => a.file_path); await this.run(() => super.del(t, id)); await this.drop(p); }
+  async blob(a) { if (!a.file_path) return null; const r = await fetch('/_blob/' + encodeURIComponent(a.file_path)); if (!r.ok) fail('الملف غير متاح الآن.'); return r.blob(); }
+  async setMember(id, role) {
+    this.need(this.owner, 'إدارة الصلاحيات لمالك الصفحة فقط.');
+    return this.run(async () => { const m = this.db.profiles.find(p => p.id === id); if (role === 'remove') this.db.profiles = this.db.profiles.filter(p => p.id !== id); else if (m) m.role = role || null; else this.db.profiles.push({ id, role: role || null }); this.log('تغيير صلاحية', 'عضو', role === 'remove' ? 'إزالة من الفريق' : ROLES[role] || 'بلا صلاحية'); });
+  }
+  search(q) { return this.u ? this.u.search(q) : []; }
+  async markRead() { this.readNow = new Set(this.db.notifications.map(n => n.id)); try { localStorage.setItem('masar100-read', JSON.stringify([...this.readNow])); } catch { /* */ } this.remind(); }
+}
+const canon = v => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, canon(v[k])])) : Array.isArray(v) ? v.map(canon) : v;
+const same = (a, b) => a === b || (!!a && !!b && JSON.stringify(canon(JSON.parse(a))) === JSON.stringify(canon(JSON.parse(b))));
+for (const m of ['saveOrg', 'submitStep', 'decideStep', 'openEarly', 'put', 'renew']) CloudStore.prototype[m] = function (...a) { return this.run(() => CoreStore.prototype[m].apply(this, a)); };
+
+/* ---------- على هذا الجهاز: يعمل بفتح index.html مباشرة، بلا خادم ---------- */
+const reqP = q => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+class DeviceStore extends CoreStore {
+  constructor() { super(); this.device = true; }
+  async init() {
+    try {
+      const q = indexedDB.open('masar100-app', 1);
+      q.onupgradeneeded = () => { q.result.createObjectStore('kv'); q.result.createObjectStore('files'); };
+      this.idb = await reqP(q);
+    } catch { fail('المتصفح يمنع حفظ البيانات. افتح الملف في نافذة عادية من Chrome أو Edge، لا في وضع التصفح الخفي.'); }
+    try { this.role = localStorage.getItem('masar100-as'); } catch { /* */ }
+    if (!(this.role in ROLES)) this.role = 'exec';
+    await this.pull(); navigator.storage?.persist?.().catch(() => {});
+  }
+  async pull() { this.db = await reqP(this.idb.transaction('kv').objectStore('kv').get('db')) || EMPTY(); if (this.db.org) this.remind(); }
+  get state() { return this.db.org ? 'ready' : 'setup'; }
+  get me() { return { id: 'device', role: this.role, is_admin: true }; }
+  get canSwitch() { return true; }
+  setRole(r) { this.role = r; try { localStorage.setItem('masar100-as', r); } catch { /* */ } }
+  who(id, role) { return ROLES[role] || 'النظام'; }
+  /* البيانات وملفاتها في عملية حفظ واحدة: تكتمل كلها أو لا يتغير شيء */
+  async run(fn, put, gone = []) {
+    await this.pull(); /* قد تكون نافذة أخرى حفظت بعد فتح هذه */
+    try {
+      const out = await fn(), tx = this.idb.transaction(['kv', 'files'], 'readwrite');
+      const end = new Promise((ok, no) => { tx.oncomplete = ok; tx.onabort = tx.onerror = () => no(new Error(tx.error?.name === 'QuotaExceededError' ? 'لا توجد مساحة كافية على الجهاز. لم يُحفظ التغيير.' : 'تعذّر الحفظ على الجهاز. أعد المحاولة.')); });
+      tx.objectStore('kv').put(JSON.parse(JSON.stringify(this.db)), 'db');
+      if (put) tx.objectStore('files').put(put[1], put[0]);
+      for (const k of gone) if (k) tx.objectStore('files').delete(k);
+      await end; return out;
+    } catch (e) { await this.pull(); throw e; }
+  }
+  attach(type, id, req, file, ref) { const k = file ? uid() : null; return this.run(() => super.attach(type, id, req, file, ref, k), file && [k, file]); }
+  detach(a) { return this.run(() => super.detach(a), null, [a.file_path]); }
+  del(t, id) { return this.run(() => super.del(t, id), null, this.db.attachments.filter(a => a.owner_id === id).map(a => a.file_path)); }
+  async blob(a) { return a.file_path ? await reqP(this.idb.transaction('files').objectStore('files').get(a.file_path)) || null : null; }
+  markRead() { return this.run(() => { for (const n of this.db.notifications) if (!n.read_by.includes('device')) n.read_by.push('device'); }); }
+  async backup() {
+    await this.pull(); const files = {};
+    for (const a of this.db.attachments) { const b = await this.blob(a); if (b) files[a.file_path] = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = () => no(f.error); f.readAsDataURL(b); }); }
+    return new Blob([JSON.stringify({ app: 'masar100', v: 1, db: this.db, files })], { type: 'application/json' });
+  }
+  async restore(file) {
+    let j; try { j = JSON.parse(await file.text()); } catch { fail('الملف ليس نسخة احتياطية صالحة.'); }
+    if (j?.app !== 'masar100' || !j.db?.org?.name || !Object.keys(EMPTY()).every(k => k === 'org' || Array.isArray(j.db[k]))) fail('الملف ليس نسخة احتياطية من مسار 100.');
+    const blobs = Object.entries(j.files || {}).map(([k, u]) => { const [h1, d] = u.split(','), s = atob(d); return [k, new Blob([Uint8Array.from(s, c => c.charCodeAt(0))], { type: h1.slice(5).split(';')[0] })]; });
+    const tx = this.idb.transaction(['kv', 'files'], 'readwrite'), end = new Promise((ok, no) => { tx.oncomplete = ok; tx.onabort = tx.onerror = () => no(new Error('تعذّرت الاستعادة، ولم تتغير بياناتك.')); });
+    tx.objectStore('files').clear(); for (const [k, b] of blobs) tx.objectStore('files').put(b, k); tx.objectStore('kv').put(j.db, 'db');
+    await end; await this.pull();
+  }
+}
+for (const m of ['saveOrg', 'submitStep', 'decideStep', 'openEarly', 'put', 'renew']) DeviceStore.prototype[m] = function (...a) { return this.run(() => CoreStore.prototype[m].apply(this, a)); };
+</script>
+<script>
+/* المستندات المطبوعة بترويسة الجمعية، والمسودات الاسترشادية، وحقيبة الحوكمة المضغوطة */
+class Raw { constructor(s) { this.s = s; } toString() { return this.s; } }
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const val = v => v instanceof Raw ? v.s : Array.isArray(v) ? v.map(val).join('') : v === false || v == null ? '' : esc(v);
+const h = (s, ...v) => new Raw(s.reduce((a, x, i) => a + x + (i < v.length ? val(v[i]) : ''), ''));
+const D = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+const H = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+const fDate = s => s ? D.format(s.length > 10 ? new Date(s) : parse(s)) : '';
+const fHijri = s => s ? H.format(s.length > 10 ? new Date(s) : parse(s)) : '';
+const fNum = n => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(n || 0);
+const lines = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
+
+const PAPER_CSS = `.sheet table{border-collapse:collapse;width:100%;margin:10px 0}.sheet th,.sheet td{border:1px solid #999;padding:8px;text-align:right;color:#111;font-size:15px;vertical-align:top}.sheet th{background:#eee;font-weight:600}.sheet h1{font-size:24px;text-align:center;margin:22px 0 14px}.sheet h2{font-size:18px;margin:20px 0 6px}.sheet .lh{display:flex;align-items:center;gap:14px;border-bottom:3px solid VAR;padding-bottom:12px}.sheet .lh img{width:72px;height:72px;object-fit:contain}.sheet .lh b{font-size:18px;display:block}.sheet .lh small{color:#444;font-size:13px;display:block}.sheet .ft{margin-top:26px;font-size:13px;color:#555;border-top:1px solid #bbb;padding-top:8px}.sheet ol{margin:0;padding-right:22px}.sheet td.g{height:38px}`;
+const letterhead = (o, body, foot) => h`<div class="sheet" dir="rtl"><style>${new Raw(PAPER_CSS.replace('VAR', /^#[0-9a-f]{6}$/i.test(o.color) ? o.color : '#0f4c5c'))}</style>
+<div class="lh">${o.logo ? h`<img src="${o.logo}" alt="" width="72" height="72">` : ''}<div><b>${o.name}</b><small>${[o.start_date ? '' : 'تحت التأسيس', o.license_no && `ترخيص رقم ${o.license_no}`, o.supervisor].filter(Boolean).join('، ')}</small></div><div style="margin-right:auto"><small>${fDate(today())}</small><small>${fHijri(today())}</small></div></div>${body}<div class="ft">${foot || 'أُعدّ عبر مسار 100. أداة تشغيل مستقلة لا تصدر تراخيص رسمية.'}</div></div>`;
+
+const signs = who => h`<table><thead><tr><th>الاسم</th><th>الصفة</th><th>التوقيع</th></tr></thead><tbody>${who.map(w => h`<tr><td class="g">${w}</td><td></td><td></td></tr>`)}</tbody></table>`;
+const grid = (heads, n = 5) => h`<table><thead><tr>${heads.map(x => h`<th>${x}</th>`)}</tr></thead><tbody>${Array(n).fill(0).map(() => h`<tr>${heads.map(() => h`<td class="g">&nbsp;</td>`)}</tr>`)}</tbody></table>`;
+const dots = new Raw('..............................');
+
+const minutesPaper = m => h`<h1>محضر ${m.title}</h1>
+<table><tbody><tr><th>النوع</th><td>${MEETING_KINDS[m.kind]}</td><th>المكان</th><td>${m.place || ''}</td></tr><tr><th>التاريخ</th><td>${fDate(m.date)}</td><th>الموافق</th><td>${fHijri(m.date)}</td></tr></tbody></table>
+<h2>جدول الأعمال</h2><ol>${lines(m.agenda).map(x => h`<li>${x}</li>`)}</ol><h2>القرارات</h2><ol>${lines(m.decisions).map(x => h`<li>${x}</li>`)}</ol>
+<h2>الحضور والتوقيع</h2>${signs(lines(m.attendees).length ? lines(m.attendees) : ['', '', ''])}`;
+
+const TEMPLATES = {
+  founders: { title: 'كشف المؤسسين', body: () => h`<h1>كشف المؤسسين</h1><p>الحد الأدنى عشرة مؤسسين.</p>${grid(['م', 'الاسم حسب الهوية', 'رقم الهوية', 'المهنة', 'العنوان الوطني', 'البريد والجوال', 'التوقيع'], 12)}` },
+  board1: { title: 'أعضاء مجلس الإدارة للدورة الأولى', body: () => h`<h1>أعضاء مجلس الإدارة للدورة الأولى</h1>${grid(['الاسم', 'المنصب', 'رقم الهوية', 'المؤهل والخبرة', 'الجوال والبريد', 'التوقيع'], 9)}` },
+  delegate: { title: 'تفويض ممثل المؤسسين', body: o => h`<h1>تفويض ممثل المؤسسين</h1><p>نحن مؤسسي ${o.name} (تحت التأسيس) الموقعين أدناه، نفوّض ${dots} هوية رقم ${dots} بتقديم طلب التأسيس ومتابعته واستلام ما يصدر بشأنه.</p><p>الجوال: ${dots} البريد: ${dots}</p><h2>المؤسسون</h2>${signs(Array(10).fill(''))}` },
+  auth: { title: 'خطاب تفويض مسؤول التأمينات', body: o => h`<h1>خطاب تفويض</h1><p>السادة المؤسسة العامة للتأمينات الاجتماعية، حفظهم الله</p><p>السلام عليكم ورحمة الله وبركاته،</p><p>تفوّض ${o.name} (الرقم الوطني الموحد: ${o.national_no || dots}) الموظف ${dots} هوية رقم ${dots} بفتح حساب الجمعية لديكم واستكمال إجراءاته ومتابعته.</p><p>ويسري هذا التفويض من تاريخه وحتى ${dots}.</p><h2>رئيس مجلس الإدارة</h2><p>الاسم: ${dots}</p><p>التوقيع والختم: ${dots}</p>` },
+  bank: { title: 'محضر تفويض المخولين بالتوقيع البنكي', body: o => h`<h1>محضر تفويض بالتوقيع البنكي</h1><p>اجتمع مجلس إدارة ${o.name} بتاريخ ${dots} واكتمل النصاب، وقرر:</p><ol><li>فتح حساب بنكي باسم الجمعية لدى بنك ${dots}.</li><li>تفويض المذكورين أدناه بالتوقيع على الحساب، وصفة التوقيع: ${dots}.</li><li>العمل بهذا التفويض حتى ${dots} أو صدور قرار لاحق من المجلس.</li></ol><h2>المفوضون بالتوقيع</h2>${grid(['الاسم', 'الصفة', 'رقم الهوية', 'نموذج التوقيع'], 3)}<h2>أعضاء المجلس الحاضرون</h2>${signs(['', '', '', '', ''])}` },
+  job: { title: 'بطاقة وصف وظيفي', body: () => h`<h1>بطاقة وصف وظيفي</h1><table><tbody>${['المسمى الوظيفي', 'الإدارة', 'المدير المباشر', 'الغرض من الوظيفة', 'المهام الرئيسة', 'المؤهل والخبرة', 'المهارات المطلوبة', 'مؤشرات الأداء', 'الصلاحيات'].map(x => h`<tr><th style="width:30%">${x}</th><td class="g">&nbsp;</td></tr>`)}</tbody></table>` },
+  workshop: { title: 'محضر ورشة عمل استراتيجية', body: () => h`<h1>محضر ورشة عمل</h1><table><tbody><tr><th>موضوع الورشة</th><td>&nbsp;</td><th>التاريخ</th><td>&nbsp;</td></tr><tr><th>المكان</th><td>&nbsp;</td><th>الميسّر</th><td>&nbsp;</td></tr></tbody></table><h2>المحاور والمخرجات</h2>${grid(['المحور', 'أبرز ما نوقش', 'المخرج المتفق عليه'])}<h2>الحضور</h2>${signs(['', '', '', '', ''])}` },
+  swot: { title: 'نموذج تحليل SWOT وPESTLE', body: () => h`<h1>التحليل الاستراتيجي</h1><h2>التحليل الرباعي (SWOT)</h2><table><tbody><tr><th>نقاط القوة</th><th>نقاط الضعف</th></tr><tr><td style="height:130px">&nbsp;</td><td>&nbsp;</td></tr><tr><th>الفرص</th><th>التهديدات</th></tr><tr><td style="height:130px">&nbsp;</td><td>&nbsp;</td></tr></tbody></table><h2>تحليل البيئة الخارجية (PESTLE)</h2><table><thead><tr><th>البعد</th><th>العامل المؤثر</th><th>أثره على الجمعية</th><th>الاستجابة</th></tr></thead><tbody>${['السياسي', 'الاقتصادي', 'الاجتماعي', 'التقني', 'النظامي', 'البيئي'].map(x => h`<tr><th>${x}</th><td class="g"></td><td></td><td></td></tr>`)}</tbody></table>` },
+  initiative: { title: 'بطاقة مبادرة', body: () => h`<h1>بطاقة مبادرة</h1><table><tbody>${['اسم المبادرة', 'الهدف الاستراتيجي', 'الوصف', 'الفئة المستفيدة وعددها', 'مالك المبادرة', 'تاريخ البداية والنهاية', 'مؤشر الأداء والمستهدف', 'الموازنة ومصدر التمويل', 'أبرز المخاطر'].map(x => h`<tr><th style="width:32%">${x}</th><td class="g">&nbsp;</td></tr>`)}</tbody></table><h2>المراحل</h2>${grid(['المرحلة', 'البداية', 'النهاية', 'المخرج', 'المسؤول'], 4)}` },
+  risks: { title: 'سجل المخاطر', body: () => h`<h1>سجل المخاطر</h1>${grid(['الخطر', 'الاحتمال (1–5)', 'الأثر (1–5)', 'الدرجة', 'الإجراء الوقائي', 'المالك'], 8)}` },
+  budget: { title: 'الموازنة التقديرية', body: () => h`<h1>الموازنة التقديرية</h1><h2>الإيرادات المتوقعة</h2>${grid(['المصدر', 'المبلغ', 'النسبة من الإجمالي', 'ملاحظات'], 5)}<h2>المصروفات المتوقعة</h2>${grid(['البند', 'إداري أو برامج', 'المبلغ', 'ملاحظات'], 7)}<p>للتذكير: يُفضّل أن تقل المصاريف الإدارية عن ${LIMITS.admin}% من الإجمالي، وألا يصل الاعتماد على مانح واحد إلى ${LIMITS.donor}%.</p>` },
+};
+
+/* ZIP بلا ضغط، يكفي لتجميع المرفقات في مجلدات */
+const crcT = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });
+const crc = b => { let c = ~0; for (const x of b) c = crcT[(c ^ x) & 255] ^ c >>> 8; return ~c >>> 0; };
+async function makeZip(files) { /* [{name, blob|text}] */
+  const enc = new TextEncoder(), parts = [], dir = []; let off = 0;
+  for (const f of files) {
+    const data = f.blob ? new Uint8Array(await f.blob.arrayBuffer()) : enc.encode(f.text), name = enc.encode(f.name), c = crc(data);
+    const head = (sig, extra) => { const v = new DataView(new ArrayBuffer(extra ? 46 : 30)); v.setUint32(0, sig, true); let p = 4; if (extra) { v.setUint16(p, 20, true); p += 2; } v.setUint16(p, 20, true); v.setUint16(p + 2, 0x800, true); v.setUint16(p + 8, 33, true); v.setUint32(p + 10, c, true); v.setUint32(p + 14, data.length, true); v.setUint32(p + 18, data.length, true); v.setUint16(p + 22, name.length, true); if (extra) v.setUint32(42, off, true); return new Uint8Array(v.buffer); };
+    dir.push(head(0x02014b50, true), name); const l = head(0x04034b50); parts.push(l, name, data); off += l.length + name.length + data.length;
+  }
+  const size = dir.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...dir, new Uint8Array(e.buffer)], { type: 'application/zip' });
+}
+const safeName = s => String(s).replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'ملف';
+</script>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const store = CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY ? new SupaStore() : window.claude?.use ? new CloudStore()
+  : new DeviceStore();
+const hosted = !!window.claude?.use; /* معاينة داخل إطار يمنع الطباعة والتنزيل المباشر */
+let dl = null; if (hosted) window.claude.use('downloads').then(d => dl = d).catch(() => {});
+const who = (id, role, name) => name || store.who?.(id, role) || 'النظام';
+const ui = { docs: 'current', log: '' };
+
+const PATHS = {
+  home: 'M4 11l8-7 8 7v9H4zM10 20v-6h4v6', path: 'M6 21c0-7 12-6 12-12 0-3-3-5-6-5S6 6 6 9', vault: 'M4 7l8-4 8 4v6c0 4-3 7-8 8-5-1-8-4-8-8zM9 12l2 2 4-4',
+  meetings: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', activities: 'M12 3l2.6 5.8 6.4.6-4.8 4.2 1.4 6.2L12 16.6 6.4 19.8l1.4-6.2L3 9.4l6.4-.6z', finance: 'M5 20V10M12 20V4M19 20v-7',
+  bag: 'M4 8h16v12H4zM9 8V5h6v3M4 13h16', log: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', org: 'M12 9a3 3 0 100 6 3 3 0 000-6zM4 12h3M17 12h3M12 4v3M12 17v3',
+  ok: 'M5 12.5l4.5 4.5L19 7.5', lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3', bell: 'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4', up: 'M12 16V4M7 9l5-5 5 5M4 20h16', x: 'M6 6l12 12M18 6L6 18', dot: 'M12 11.5v1', out: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9',
+};
+const ic = n => h`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
+const NAV = [['home', 'الرئيسية'], ['path', 'مسار المئة يوم'], ['vault', 'خزينة التراخيص'], ['meetings', 'الاجتماعات'], ['activities', 'الأنشطة'], ['finance', 'المؤشرات المالية'], ['bag', 'حقيبة الحوكمة'], ['log', 'سجل التدقيق'], ['org', 'بيانات الجمعية']];
+const ST = { locked: ['مقفولة', ''], open: ['مفتوحة', 'yellow'], early: ['فتح استثنائي', 'yellow'], submitted: ['بانتظار الاعتماد', 'yellow'], returned: ['أُعيدت للاستكمال', 'red'], approved: ['معتمدة', 'green'] };
+const can = k => CAN[k].includes(store.role);
+
+/* ---------- الهوية التلقائية ---------- */
+const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const hex = a => '#' + a.map(x => pad16(x)).join('');
+const pad16 = x => Math.round(x).toString(16).padStart(2, '0');
+const lum = c => { const [r, g, b] = rgb(c).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const readable = c => { while (1.05 / (lum(c) + .05) < 5.5) c = hex(rgb(c).map(v => v * .92)); return c; };
+function applyBrand(o) {
+  const c = /^#[0-9a-f]{6}$/i.test(o?.color || '') ? o.color : '#0f4c5c';
+  document.documentElement.style.setProperty('--brand', readable(c));
+  document.title = o?.name ? `${o.name}: مسار 100` : 'مسار 100';
+}
+async function readLogo(file) { /* تصغير الشعار واستخراج لونه الغالب */
+  const url = URL.createObjectURL(file), img = new Image();
+  await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('تعذّرت قراءة الصورة. استخدم PNG أو JPG.')); img.src = url; });
+  const w = img.naturalWidth || 256, ht = img.naturalHeight || 256, k = Math.min(1, 256 / Math.max(w, ht)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(ht * k)); const g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+  const d = g.getImageData(0, 0, c.width, c.height).data, b = {};
+  for (let i = 0; i < d.length; i += 16) { const [r, gg, bl, a] = d.slice(i, i + 4), mx = Math.max(r, gg, bl), mn = Math.min(r, gg, bl), s = mx ? (mx - mn) / mx : 0; if (a < 200 || s < .25 || mx < 40) continue; const key = [r, gg, bl].map(v => v >> 5).join(); (b[key] ??= [0, 0, 0, 0, 0]); b[key][0] += r; b[key][1] += gg; b[key][2] += bl; b[key][3]++; b[key][4] += s; }
+  const top = Object.values(b).sort((x, y) => y[4] - x[4])[0];
+  return { logo: c.toDataURL('image/png'), color: top ? hex(top.slice(0, 3).map(v => v / top[3])) : null };
+}
+
+/* ---------- أدوات الواجهة ---------- */
+let tt; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3800); };
+const ERR = e => { console.error(e); return e?.message === 'Failed to fetch' ? 'تعذّر الاتصال بالخادم. أعد المحاولة.' : e?.message || 'حدث خطأ. أعد المحاولة.'; };
+async function saveFile(filename, data) {
+  if (hosted) {
+    if (!dl) return toast('التنزيل غير متاح في هذه المعاينة.');
+    try { await dl.save({ filename, data }); toast('حُفظ الملف.'); } catch (e) { toast(e.code === 'declined' ? 'أُلغي التنزيل.' : 'تعذّر تنزيل هذا النوع من الملفات هنا.'); } return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const field = f => {
+  const id = 'f-' + f.n, at = h`id="${id}" name="${f.n}" ${f.req ? 'required' : ''}`;
+  if (f.t === 'check') return h`<label class="chk w"><input type="checkbox" ${at} ${f.v ? 'checked' : ''}><span>${f.l}${f.hint && h` <small>${f.hint}</small>`}</span></label>`;
+  const c = f.t === 'select' ? h`<select ${at}>${f.opts.map(([v, l]) => h`<option value="${v}" ${String(v) === String(f.v ?? '') ? 'selected' : ''}>${l}</option>`)}</select>`
+    : f.t === 'area' ? h`<textarea ${at}>${f.v || ''}</textarea>`
+    : h`<input type="${f.t || 'text'}" ${at} value="${f.v ?? ''}" ${f.t === 'number' ? 'min="0" step="any" inputmode="decimal"' : ''} ${f.min ? h`minlength="${f.min}"` : ''} ${f.t === 'email' || f.t === 'password' ? 'dir="ltr"' : ''} ${f.t === 'file' && (f.accept || store.accept) ? h`accept="${f.accept || store.accept}"` : ''}>`;
+  return h`<label class="${f.w || f.t === 'area' ? 'w' : ''}"><span>${f.l}${f.req ? '' : h` <small>(اختياري)</small>`}</span>${c}${f.hint && h`<small>${f.hint}</small>`}</label>`;
+};
+const values = form => { const o = {}; for (const e of form.elements) if (e.name) o[e.name] = e.type === 'checkbox' ? e.checked : e.type === 'file' ? e.files[0] : e.value.trim(); return o; };
+function ask({ title, intro, fields = [], ok = 'حفظ', danger, run }) {
+  const d = $('#dlg');
+  d.innerHTML = h`<form novalidate><div class="row"><h2 id="dlg-t">${title}</h2><button type="button" class="x push" data-act="shut" aria-label="إغلاق">${ic('x')}</button></div>${intro && h`<p class="mute">${intro}</p>`}<div class="form">${fields.map(field)}</div><p class="err" role="alert"></p><div class="row"><button class="btn ${danger ? 'red' : 'go'}">${ok}</button><button type="button" class="btn" data-act="shut">إلغاء</button></div></form>`;
+  const f = $('form', d); f.onsubmit = e => { e.preventDefault(); submit(f, v => run(v), () => d.close()); };
+  if (!d.open) d.showModal(); (f.querySelector('.form input,.form select,.form textarea') || f.querySelector('.btn')).focus();
+}
+async function submit(f, run, done) {
+  const err = $('.err', f), b = $('.btn', f); err.textContent = '';
+  const bad = [...f.elements].find(e => e.willValidate && !e.checkValidity());
+  if (bad) { err.textContent = `${bad.closest('label')?.querySelector('span')?.firstChild.textContent || 'الحقل'}: ${bad.validity.valueMissing ? 'مطلوب' : 'قيمة غير صحيحة'}`; bad.focus(); return; }
+  b.disabled = true;
+  try { const m = await run(values(f)); done?.(); render(); if (typeof m === 'string') toast(m); } catch (e) { err.textContent = ERR(e); } finally { b.disabled = false; }
+}
+async function act(fn, msg) { try { await fn(); render(); if (msg) toast(msg); } catch (e) { toast(ERR(e)); render(); } }
+function paper(title, body, foot) {
+  const sheet = letterhead(store.db.org, body, foot), d = $('#paper');
+  d.innerHTML = h`<div class="tools row"><b>${title}</b><span class="push"></span>${hosted ? '' : h`<button class="btn sm go" data-act="print">طباعة</button>`}<button class="btn sm" data-act="paper-save">${hosted ? 'تنزيل' : 'تنزيل Word'}</button><button class="x" data-act="shut" aria-label="إغلاق">${ic('x')}</button></div>${sheet}`;
+  d.save = () => saveFile(`${safeName(title)}.${hosted ? 'html' : 'doc'}`, new Blob(['\ufeff<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>' + esc(title) + '</title></head><body>' + sheet + '</body></html>'], { type: hosted ? 'text/html' : 'application/msword' }));
+  d.showModal(); d.scrollTop = 0;
+}
+
+/* ---------- قطع مشتركة ---------- */
+const head = (t, p, b) => h`<div class="head"><div><h1>${t}</h1>${p && h`<p>${p}</p>`}</div>${b}</div>`;
+const empty = (t, p) => h`<div class="empty"><b>${t}</b>${p}</div>`;
+const size = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.ceil(n / 1024) + ' KB';
+function reqRow(type, id, r) {
+  const files = Rules.files(store.db, type, id).filter(a => a.req_key === r.key), w = store.canAttach(type, id);
+  return h`<div class="req ${files.length ? 'ok' : ''}"><div class="row"><h3>${ic(files.length ? 'ok' : 'dot')}${r.title}</h3><span class="mute small">${type === 'pre' ? r.opt ? 'اختياري' : '' : r.c ? CRITERIA[r.c] : ''}</span>
+${w ? h`<button class="btn sm push" data-act="attach" data-type="${type}" data-id="${id}" data-key="${r.key}" data-title="${r.title}">${ic('up')}${files.length ? 'إضافة ملف' : 'إرفاق'}</button>` : files.length ? '' : h`<span class="tag push">غير مرفق</span>`}</div>
+${type === 'pre' && PRE_HINT[r.key] ? h`<p class="mute small">${PRE_HINT[r.key]}</p>` : ''}${files.map(a => h`<div class="f"><button data-act="file" data-id="${a.id}">${a.file_name || a.ref_text}</button><small class="mute">${a.file_size ? h`<bdi>${size(a.file_size)}</bdi>، ` : ''}${who(a.created_by, a.created_role, a.created_name)}، ${fDate(a.created_at)}</small>${w ? h`<button class="x" data-act="detach" data-id="${a.id}" aria-label="حذف ${a.title}">${ic('x')}</button>` : ''}</div>`)}</div>`;
+}
+const alertList = as => h`<ul class="list">${as.map(a => h`<li><span class="dot ${a.level}"></span><div class="t"><b>${a.title}</b><small>${a.sub}</small></div><a class="btn sm" href="#${a.go}">افتح</a></li>`)}</ul>`;
+
+/* ---------- الرئيسية ---------- */
+const V = {};
+const preList = db => { const o = db.org, n = PRE.filter(r => !r.opt).length, k = n - Rules.missing(db, 'pre', 'pre', PRE).length, adm = store.me.is_admin && !Rules.licensed(db);
+  return { n, k, html: h`<div class="cols"><section><h2>ملف التأسيس</h2>${PRE.map(r => reqRow('pre', 'pre', r))}</section>
+<section><h2>من الطلب إلى الترخيص</h2><ul class="list"><li><div class="t"><b>تجهيز الملف</b><small>${k} من ${n} مكتمل، ويمكن العمل على البنود معاً</small></div></li><li><div class="t"><b>تقديم الطلب للمركز</b><small>${o.applied_at ? `اكتمل في ${fDate(o.applied_at)}` : 'سجّل التاريخ بعد قيد الطلب مكتملاً'}</small></div>${adm ? h`<button class="btn sm" data-act="applied">${o.applied_at ? 'تعديل' : 'سجّل التقديم'}</button>` : ''}</li><li><div class="t"><b>قرار المركز</b><small>${o.applied_at ? `المتوقع حتى ${fDate(addDays(o.applied_at, DECISION_DAYS))}` : `خلال ${DECISION_DAYS} يوماً من اكتمال الطلب`}</small></div></li><li><div class="t"><b>استلام الترخيص</b><small>${Rules.licensed(db) ? `بدأت الخطة في ${fDate(o.start_date)}` : 'يبدأ معه عدّ المئة يوم'}</small></div>${adm ? h`<button class="btn sm" data-act="licensed">سجّل الترخيص</button>` : ''}</li></ul>
+<h2 style="margin-top:24px">مسودات تساعدك</h2><p class="mute small">من إعداد التطبيق. طلب التأسيس واللائحة الأساسية على نماذج المركز نفسها.</p><ul class="list">${PRE_TPL.map(x => h`<li><b class="t">${TEMPLATES[x].title}</b><button class="btn sm" data-act="tpl" data-id="${x}">افتح</button></li>`)}</ul></section></div>` }; };
+V.pre = db => h`<div class="pad"><p><a href="#path">مسار المئة يوم</a></p>${head('ما قبل الترخيص', 'المتطلبات وفق اللائحة التنفيذية لنظام الجمعيات والمؤسسات الأهلية.')}${preList(db).html}</div>`;
+V.home = db => {
+  if (!Rules.licensed(db)) {
+    const p = preList(db), al = Rules.alerts(db);
+    return h`<div class="hero"><div class="hrow"><div><span>ملف التأسيس</span><div class="num">${p.k}</div><span>من ${p.n}</span></div><div style="flex:1 1 280px"><h1>${db.org.name}، قبل الترخيص</h1><p>${p.k < p.n ? 'جهّز متطلبات طلب التأسيس. مسار المئة يوم يُفتح عند استلام الترخيص.' : 'الملف مكتمل. قدّم الطلب، ثم سجّل الترخيص عند استلامه.'}</p></div>${store.me.is_admin ? h`<button class="btn" data-act="licensed">استلمت الترخيص</button>` : ''}</div><svg id="road" role="img" aria-label="مسار المئة يوم مقفول حتى استلام الترخيص"></svg></div><div class="pad">${al.length ? h`<section style="margin-bottom:34px"><h2>يحتاج تصرفاً</h2>${alertList(al.slice(0, 5))}</section>` : ''}${p.html}</div>`;
+  }
+  const as = Rules.alerts(db), closed = Rules.closed(db), items = Rules.bag(db), day = Rules.day(db);
+  let hero;
+  if (!closed) {
+    const c = Rules.current(db), st = Rules.status(db, c.id), miss = Rules.missing(db, 'step', c.id, Rules.stepReqs(db, c)).length;
+    const say = st === 'submitted' ? 'مكتملة المرفقات، وبانتظار اعتماد مجلس الإدارة.' : st === 'returned' ? `أعادها المجلس: ${Rules.row(db, c.id).note}` : miss ? `بقي ${nFiles(miss)} لرفعها للاعتماد.` : 'المرفقات مكتملة. ارفعها للاعتماد.';
+    hero = h`<div class="hero"><div class="hrow"><div><span>اليوم</span><div class="num">${day}</div><span>${day <= 100 ? 'من 100' : 'تجاوزت الخطة يومها المئة'}</span></div>
+<div style="flex:1 1 280px"><h1>الخطوة الحالية: ${c.title}</h1><p>${say}</p></div><a class="btn" href="#step-${c.id}">${store.role === 'board' && st === 'submitted' ? 'راجع واعتمد' : 'افتح الخطوة'}</a></div><svg id="road" role="img" aria-label="طريق الخطة: ${STEPS.filter(s => Rules.status(db, s.id) === 'approved').length} من 12 خطوة معتمدة"></svg></div>`;
+  } else {
+    hero = h`<div class="hero"><div class="hrow" style="align-items:center"><div><span>جاهزية حقيبة الحوكمة</span><div class="num">${Rules.readiness(items)}%</div><span>أُغلقت خطة المئة يوم في ${fDate(db.org.plan_closed_at)}</span></div>
+<div class="meters">${Object.entries(CRITERIA).map(([k, t]) => { const p = Rules.readiness(items.filter(i => i.c === k)); return h`<div><span>${t}<b>${p}%</b></span><div class="bar"><i style="width:${p}%"></i></div></div>`; })}</div><a class="btn" href="#bag">افتح الحقيبة</a></div></div>`;
+  }
+  const next = Rules.cadence(db).sort((a, b) => a.due < b.due ? -1 : 1);
+  return h`${hero}<div class="pad cols"><section><h2>يحتاج تصرفاً</h2>${as.length ? alertList(as.slice(0, 7)) : empty('لا يوجد ما يستدعي التدخل.', 'تظهر هنا التراخيص القريبة من الانتهاء والمرفقات الناقصة والمواعيد المتأخرة.')}</section>
+<section>${closed ? h`<h2>المواعيد الدورية القادمة</h2><ul class="list">${next.map(c => h`<li><div class="t"><b>${c.title}</b><small>${c.planned ? `مجدول في ${fDate(c.planned)}` : c.last ? `آخر مرة ${fDate(c.last)}` : 'لم يُسجّل بعد'}</small></div><span class="tag ${daysTo(c.due) < 0 ? 'red' : daysTo(c.due) <= 30 ? 'yellow' : ''}">${fDate(c.due)}</span></li>`)}</ul>`
+    : h`<h2>التقدم في المراحل</h2><ul class="list">${PHASES.map(p => { const s = STEPS.filter(x => x.phase === p.id), k = s.filter(x => Rules.status(db, x.id) === 'approved').length; return h`<li><div class="t"><b>${p.title}</b><small>حتى اليوم ${s.at(-1).target}</small></div><span class="tag ${k === s.length ? 'green' : ''}">${k} من ${s.length}</span></li>`; })}</ul>`}</section></div>`;
+};
+function drawRoad() {
+  const svg = $('#road'); if (!svg) return; const db = store.db, W = svg.clientWidth; if (!W) return;
+  const n = W > 720 ? 6 : W > 460 ? 4 : 3, rows = Math.ceil(12 / n), rh = W > 720 ? 118 : 112, m = W > 720 ? 90 : 62, Hh = rows * rh + 4, y = r => 34 + r * rh, gap = (W - 2 * m) / (n - 1), R = rh / 2;
+  const at = i => { const r = Math.floor(i / n), k = i % n; return [r % 2 ? m + k * gap : W - m - k * gap, y(r)]; };
+  const inset = Math.min(m - 14, R); let d = `M${W - 6} ${y(0)}`;
+  const seg = []; /* مسار تراكمي حتى كل محطة */
+  for (let i = 0; i < 12; i++) { const [x, yy] = at(i); if (i && i % n === 0) { const l = Math.floor(i / n) % 2; const ex = l ? m : W - m, cx = l ? m - inset * 1.33 : W - m + inset * 1.33; d += ` C${cx} ${yy - rh} ${cx} ${yy} ${ex} ${yy}`; } else d += ` L${x} ${yy}`; seg.push(d); }
+  const done = STEPS.filter(s => Rules.status(db, s.id) === 'approved').length;
+  let o = `<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (done) o += `<path d="${seg[Math.min(done, 11)]}" fill="none" stroke="#f2b632" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>`;
+  o += `<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2" stroke-dasharray="9 11"/>`;
+  STEPS.forEach((s, i) => {
+    const [x, yy] = at(i), st = Rules.status(db, s.id), cur = i === done && Rules.licensed(db), ok = st === 'approved', big = cur ? 19 : 15;
+    if (i < 11 && STEPS[i + 1].phase !== s.phase) { /* بوابة بين مرحلتين: عارضة مرفوعة إن أُغلقت المرحلة */
+      const nx = at(i + 1), same = nx[1] === yy, gx = same ? (x + nx[0]) / 2 : (Math.floor(i / n) % 2 ? W - m + inset : m - inset), gy = same ? yy : yy + R, open = Rules.phaseDone(db, s.phase);
+      o += same ? `<g stroke-linecap="round"><path d="M${gx} ${gy + 21}V${gy - 19}" stroke="#fff" stroke-width="5"/><path d="M${gx} ${gy - 17}${open ? 'l-13 -13' : 'v32'}" stroke="${open ? '#fff' : '#e8573f'}" stroke-width="7"/></g>` : `<g stroke-linecap="round"><path d="M${gx - 20} ${gy}h40" stroke="${open ? '#fff' : '#e8573f'}" stroke-width="7" stroke-opacity="${open ? .5 : 1}"/></g>`;
+    }
+    const [a, b] = W > 720 || s.short.length < 11 ? [s.short] : s.short.split(' ');
+    o += `<a href="#step-${s.id}" aria-label="${esc(s.title)}، ${ST[st][0]}"><rect x="${x - 44}" y="${yy - 26}" width="88" height="88" fill="transparent"/>${cur ? `<circle cx="${x}" cy="${yy}" r="25" fill="none" stroke="#fff" stroke-width="3"/>` : ''}<circle cx="${x}" cy="${yy}" r="${big}" fill="${ok ? '#fff' : cur ? '#f2b632' : 'var(--brand)'}" stroke="#fff" stroke-width="${ok || cur ? 0 : 2}"/>
+<g transform="translate(${x - 10} ${yy - 10}) scale(.84)" fill="none" stroke="${ok ? 'var(--brand)' : cur ? '#2b1f00' : '#fff'}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${PATHS[ok ? 'ok' : st === 'locked' ? 'lock' : 'up']}"/></g>
+<text x="${x}" y="${yy + 42}" text-anchor="middle" font-size="14" font-weight="${cur ? 600 : 400}">${a}</text>${b ? `<text x="${x}" y="${yy + 58}" text-anchor="middle" font-size="14">${b}</text>` : ''}<text x="${x}" y="${yy + (b ? 74 : 60)}" text-anchor="middle" font-size="13" opacity=".8">يوم ${s.target}</text></a>`;
+  });
+  svg.setAttribute('viewBox', `0 0 ${W} ${Hh}`); svg.setAttribute('height', Hh); svg.innerHTML = o;
+}
+
+/* ---------- المسار ---------- */
+V.path = db => h`<div class="pad">${head('مسار المئة يوم', 'كل خطوة تُفتح بعد اعتماد سابقتها. المدد من الدليل الإرشادي، والأيام المستهدفة موزّعة عليها بالتناسب لتنتهي الخطة عند اليوم 100.', h`<a class="btn" href="${GUIDE_URL}" target="_blank" rel="noopener">الأدلة الرسمية لدى المركز</a>`)}
+<div class="phase"><h2>ما قبل الترخيص</h2><a class="st ${Rules.licensed(db) ? 'approved' : 'open'}" href="#pre"><span class="o">${ic(Rules.licensed(db) ? 'ok' : 'up')}</span><span><b>ملف التأسيس وطلب الترخيص</b><br><small class="mute">خارج عدّ المئة يوم</small></span><span class="tag ${Rules.licensed(db) ? 'green' : 'yellow'}">${Rules.licensed(db) ? 'صدر الترخيص' : 'جارية'}</span></a></div>
+${PHASES.map(p => { const s = STEPS.filter(x => x.phase === p.id); return h`<div class="phase"><h2>${p.title}<span class="mute small">من اليوم ${s[0].from || 1} إلى ${s.at(-1).target}</span></h2>${s.map(x => { const st = Rules.status(db, x.id); return h`<a class="st ${st}" href="#step-${x.id}"><span class="o">${ic(st === 'approved' ? 'ok' : st === 'locked' ? 'lock' : 'up')}</span><span><b>${x.title}</b><br><small class="mute">${x.min === x.max ? nDays(x.max) : `${x.min}–${nDays(x.max)}`}، المستهدف يوم ${x.target}</small></span><span class="tag ${Rules.late(db, x) && st !== 'locked' ? 'red' : ST[st][1]}">${Rules.late(db, x) && st === 'open' ? 'متأخرة' : ST[st][0]}</span></a>`; })}</div>`; })}</div>`;
+V.step = (db, id) => {
+  const s = STEPS.find(x => x.id === id); if (!s) return V.path(db);
+  const r = Rules.row(db, id), st = Rules.status(db, id), reqs = Rules.stepReqs(db, s), miss = Rules.missing(db, 'step', id, reqs).length, i = STEPS.indexOf(s), board = store.role === 'board';
+  const note = st === 'locked' ? !Rules.licensed(db) ? h`<div class="note">تُفتح بعد تسجيل الترخيص. <a href="#home">ملف التأسيس</a></div>` : h`<div class="note">تُفتح بعد اعتماد «${STEPS[i - 1].title}».${board ? h` <button class="btn sm" data-act="early" data-id="${id}">فتح استثنائي</button>` : ''}</div>`
+    : st === 'returned' ? h`<div class="note red"><b>أعادها المجلس:</b> ${r.note}</div>` : st === 'submitted' ? h`<div class="note yellow">رُفعت للاعتماد في ${fDate(r.submitted_at)}، والمرفقات مقفولة حتى يصدر القرار.</div>`
+    : st === 'approved' ? h`<div class="note green">اعتُمدت في ${fDate(r.approved_at)}${r.note ? `. ${r.note}` : ''}</div>` : '';
+  return h`<div class="pad"><p><a href="#path">مسار المئة يوم</a> / ${PHASES[s.phase - 1].title}</p>${head(s.title, s.about, h`<span class="tag ${ST[st][1]}">${ST[st][0]}</span>`)}${note}${r.early_reason && st !== 'approved' ? h`<div class="note yellow"><b>فُتحت استثنائياً:</b> ${r.early_reason}. لا تُعتمد قبل سابقتها.</div>` : ''}
+<div class="cols"><section><h2>المرفقات المطلوبة</h2>${reqs.map(q => reqRow('step', id, q))}
+<div class="row" style="margin-top:18px">${board && st === 'submitted' ? h`<button class="btn go" data-act="approve" data-id="${id}">اعتماد الخطوة</button><button class="btn red" data-act="return" data-id="${id}">إعادة للاستكمال</button>` : store.canAttach('step', id) ? h`<button class="btn go" data-act="submit" data-id="${id}" ${miss ? 'disabled' : ''}>رفع لاعتماد المجلس</button>${miss ? h`<span class="mute">بقي ${nFiles(miss)}</span>` : ''}` : ''}</div></section>
+<section><h2>تفاصيل الخطوة</h2><ul class="list"><li><div class="t"><small>المدة الإرشادية</small><b>${s.min === s.max ? nDays(s.max) : `من ${s.min} إلى ${nDays(s.max)}`}</b></div></li><li><div class="t"><small>اليوم المستهدف</small><b>يوم ${s.target}${Rules.licensed(db) ? `، ${fDate(addDays(db.org.start_date, s.target - 1))}` : ''}</b></div></li><li><div class="t"><small>يرفع المرفقات</small><b>${s.by.map(x => ROLES[x]).join('، ')}</b></div></li><li><div class="t"><small>يعتمد البوابة</small><b>مجلس الإدارة</b></div></li></ul>
+${s.tpl ? h`<h2 style="margin-top:24px">مسودات تساعدك</h2><p class="mute small">مسودات بترويسة الجمعية من إعداد التطبيق، وليست نماذج رسمية.</p><ul class="list">${s.tpl.map(k => h`<li><b class="t">${TEMPLATES[k].title}</b><button class="btn sm" data-act="tpl" data-id="${k}">افتح</button></li>`)}</ul>` : ''}</section></div></div>`;
+};
+
+/* ---------- الخزينة ---------- */
+const LV = { expired: ['منتهٍ', 'red'], red: ['حرج', 'red'], yellow: ['قريب الانتهاء', 'yellow'], green: ['ابدأ التجديد', 'green'], ok: ['سارٍ', ''], none: ['بلا تاريخ', ''] };
+V.vault = db => {
+  const cur = Rules.currentDocs(db), list = (ui.docs === 'archived' ? db.documents.filter(d => d.status === 'archived') : ui.docs === 'due' ? cur.filter(d => !['ok', 'none'].includes(Rules.docLevel(d))) : ui.docs in DOC_TYPES ? cur.filter(d => d.type === ui.docs) : cur).sort((a, b) => (a.due_date || '9') < (b.due_date || '9') ? -1 : 1);
+  return h`<div class="pad">${head('خزينة التراخيص والسياسات', 'النسخة السارية هنا، والسابقة في الأرشيف. تصلك التنبيهات قبل 90 ثم 30 ثم 7 أيام من الانتهاء.', can('vault') && h`<button class="btn go" data-act="doc-new">إضافة وثيقة</button>`)}
+<div class="row filters">${[['current', 'الكل'], ['due', 'تحتاج إجراء'], ...Object.entries(DOC_TYPES), ['archived', 'الأرشيف']].map(([k, l]) => h`<button class="btn sm" data-act="docs" data-id="${k}" aria-pressed="${ui.docs === k}">${l}</button>`)}</div>
+${list.length ? list.map(d => { const l = ui.docs === 'archived' ? ['مؤرشف', ''] : d.due_kind === 'review' && Rules.docLevel(d) === 'expired' ? ['فاتت المراجعة', 'red'] : LV[Rules.docLevel(d)], n = d.due_date && daysTo(d.due_date), m = db.meetings.find(x => x.id === d.meeting_id);
+    return h`<details class="item" style="display:block"><summary style="color:inherit"><span style="flex:1"><b>${d.title}</b><br><small class="mute">${DOC_TYPES[d.type]}، نسخة ${d.version}${d.due_date ? `، ${d.due_kind === 'review' ? 'المراجعة' : 'الانتهاء'} ${fDate(d.due_date)}` : ''}</small></span><span class="tag ${l[1]}">${l[0]}${d.status === 'current' && d.due_date && n >= 0 && n <= 90 ? `، ${nDays(n)}` : ''}</span></summary>
+<div class="card"><table><tbody>${[['الرقم المرجعي', d.ref_no], ['الجهة المصدرة أو المشرفة', d.issuer], ['تاريخ الإصدار', fDate(d.issue_date)], ['معيار الحوكمة', CRITERIA[d.criterion]], ...(d.type === 'policy' || d.type === 'bylaw' ? [['محضر الاعتماد', m ? `${m.title}، ${fDate(m.date)}` : 'غير مربوط بمحضر']] : [])].map(([a, b]) => h`<tr><th>${a}</th><td>${b || 'غير مسجّل'}</td></tr>`)}</tbody></table>${reqRow('document', d.id, { key: 'file', title: 'ملف الوثيقة' })}${can('vault') && d.status === 'current' ? h`<button class="btn" style="margin-top:12px" data-act="doc-renew" data-id="${d.id}">${d.type === 'policy' || d.type === 'bylaw' ? 'إصدار نسخة محدّثة' : 'تجديد أو تصحيح البيانات'}</button>` : ''}</div></details>`; }) : empty('لا توجد وثائق هنا.', can('vault') ? 'أضف ترخيص الجمعية أولاً، فهو شرط لتسجيل الأنشطة.' : 'يضيفها مسؤول الحوكمة.')}</div>`;
+};
+function docForm(old) {
+  const db = store.db, ms = db.meetings.filter(m => m.kind !== 'committee' && m.status !== 'planned');
+  ask({ title: old ? `نسخة جديدة من «${old.title}»` : 'إضافة وثيقة', intro: old && 'تنتقل النسخة الحالية إلى الأرشيف مع مرفقاتها.', ok: old ? 'حفظ النسخة' : 'إضافة', fields: [
+    !old && { n: 'type', l: 'النوع', t: 'select', opts: Object.entries(DOC_TYPES), req: 1 }, { n: 'title', l: 'اسم الوثيقة', v: old?.title, req: 1 }, { n: 'ref_no', l: 'الرقم المرجعي', v: old?.ref_no }, { n: 'issuer', l: 'الجهة المصدرة أو المشرفة', v: old?.issuer },
+    { n: 'issue_date', l: 'تاريخ الإصدار', t: 'date', v: old ? '' : '' }, { n: 'due_date', l: 'تاريخ الانتهاء أو المراجعة', t: 'date' }, { n: 'due_kind', l: 'معنى هذا التاريخ', t: 'select', opts: [['expiry', 'انتهاء صلاحية'], ['review', 'مراجعة دورية']], v: old?.due_kind, req: 1 },
+    { n: 'criterion', l: 'معيار الحوكمة', t: 'select', opts: Object.entries(CRITERIA), v: old?.criterion, req: 1 }, { n: 'meeting_id', l: 'محضر اعتماد المجلس', t: 'select', opts: [['', 'بلا ربط'], ...ms.map(m => [m.id, `${m.title}، ${fDate(m.date)}`])], hint: 'للوائح والسياسات' }, { n: 'file', l: 'ملف الوثيقة', t: 'file', w: 1, hint: store.fileHint }].filter(Boolean),
+    run: async v => {
+      const { file, ...p } = v; if (p.issue_date && p.due_date && p.due_date < p.issue_date) fail('تاريخ الانتهاء قبل تاريخ الإصدار.'); if (file) checkFile(file);
+      for (const k of ['issue_date', 'due_date', 'meeting_id']) p[k] ||= null;
+      const id = old ? await store.renew(old.id, p) : await store.put('documents', p);
+      ui.docs = 'current'; if (file) await store.attach('document', id, { key: 'file', title: p.title }, file); return 'حُفظت الوثيقة.';
+    } });
+}
+const checkFile = f => { if (f.size > MAX_FILE) fail('حجم الملف أكبر من 25 ميجابايت.'); if (!f.size) fail('الملف فارغ.'); };
+
+/* ---------- الاجتماعات والأنشطة ---------- */
+const slotCard = (type, x, title, sub, more) => { const reqs = SLOTS[type], miss = Rules.missing(store.db, type, x.id, reqs).length, live = x.status === 'held' || x.status === 'done', w = can(type === 'meeting' ? 'meetings' : 'activities');
+  return h`<div class="card" id="c-${x.id}"><div class="row"><div style="flex:1 1 220px"><h3>${title}</h3><small class="mute">${sub}</small></div><span class="tag ${x.status === 'closed' ? 'green' : live ? miss ? 'red' : 'yellow' : ''}">${x.status === 'closed' ? 'مغلق ومؤرشف' : live ? miss ? `ينقصه ${nFiles(miss)}` : 'جاهز للإغلاق' : 'مجدول'}</span></div>
+<div class="row" style="margin-top:10px">${more}${w && x.status !== 'closed' ? h`<button class="btn sm" data-act="${type}-edit" data-id="${x.id}">تعديل</button>` : ''}${w && x.status === 'planned' ? h`<button class="btn sm" data-act="${type}-held" data-id="${x.id}">${type === 'meeting' ? 'تم انعقاده' : 'تم تنفيذه'}</button><button class="btn sm red" data-act="${type}-del" data-id="${x.id}">حذف</button>` : ''}${live && !miss && (type === 'meeting' ? w : can('closeActivity')) ? h`<button class="btn sm go" data-act="${type}-close" data-id="${x.id}">إغلاق وأرشفة</button>` : ''}</div>
+<details ${live && miss ? 'open' : ''}><summary>المرفقات (${reqs.length - miss} من ${reqs.length})</summary>${reqs.map(r => reqRow(type, x.id, r))}</details></div>`; };
+const byDate = a => [...a].sort((x, y) => (x.status === 'closed') - (y.status === 'closed') || (x.date < y.date ? 1 : -1));
+V.meetings = db => h`<div class="pad">${head('الاجتماعات', 'بعد انعقاد أي اجتماع تُفتح خمس خانات إلزامية، ولا يُغلق حتى تكتمل.', can('meetings') && h`<button class="btn go" data-act="meeting-new">إضافة اجتماع</button>`)}
+${db.meetings.length ? byDate(db.meetings).map(m => slotCard('meeting', m, m.title, `${MEETING_KINDS[m.kind]}، ${fDate(m.date)}`, h`<button class="btn sm" data-act="minutes" data-id="${m.id}">محضر جاهز للتوقيع</button>`)) : empty('لم يُسجّل أي اجتماع.', 'ابدأ بالاجتماع التأسيسي لمجلس الإدارة.')}</div>`;
+const meetingForm = m => ask({ title: m ? 'تعديل الاجتماع' : 'إضافة اجتماع', fields: [{ n: 'title', l: 'عنوان الاجتماع', v: m?.title, req: 1, w: 1 }, { n: 'kind', l: 'النوع', t: 'select', opts: Object.entries(MEETING_KINDS), v: m?.kind, req: 1 }, { n: 'date', l: 'التاريخ', t: 'date', v: m?.date || today(), req: 1 }, { n: 'place', l: 'المكان', v: m?.place }, { n: 'attendees', l: 'الحضور', t: 'area', v: m?.attendees, hint: 'اسم في كل سطر' }, { n: 'agenda', l: 'جدول الأعمال', t: 'area', v: m?.agenda, hint: 'بند في كل سطر' }, { n: 'decisions', l: 'القرارات', t: 'area', v: m?.decisions, hint: 'قرار في كل سطر' }],
+  run: async v => { await store.put('meetings', { ...(m ? { id: m.id } : { status: 'planned' }), ...v }); return 'حُفظ الاجتماع.'; } });
+V.activities = db => { const gate = !Rules.phaseDone(db, 1), lic = db.documents.filter(d => d.status === 'current' && d.type === 'license'), nm = g => lic.find(d => d.group_id === g);
+  return h`<div class="pad">${head('الأنشطة والبرامج', 'كل نشاط مرتبط بترخيص سارٍ. إذا انتهى الترخيص قُفل تسجيل الأنشطة عليه.', can('activities') && !gate && h`<button class="btn go" data-act="activity-new">إضافة نشاط</button>`)}
+${gate ? h`<div class="note yellow">الأنشطة مقفولة حتى يُعتمد التأسيس القانوني كاملاً. <a href="#path">افتح المسار</a></div>` : ''}
+${db.activities.length ? byDate(db.activities).map(a => { const d = nm(a.license_group), bad = a.status !== 'closed' && Rules.activityBlock(db, a.license_group, a.date, a.status === 'planned'); return slotCard('activity', a, a.title, `${fDate(a.date)}، ${d ? d.title : 'ترخيص غير موجود'}${a.budget ? `، الموازنة ${fNum(a.budget)} ريال` : ''}${a.spent ? `، المصروف ${fNum(a.spent)} ريال` : ''}`, bad ? h`<span class="tag red" style="white-space:normal">${bad}</span>` : ''); }) : !gate && empty('لا توجد أنشطة بعد.', lic.length ? 'سجّل أول نشاط واربطه بترخيصه.' : 'أضف الترخيص في الخزينة أولاً.')}</div>`; };
+const activityForm = a => { const lic = Rules.currentDocs(store.db).filter(d => d.type === 'license'); if (!lic.length) return toast('أضف ترخيصاً في الخزينة أولاً.');
+  ask({ title: a ? 'تعديل النشاط' : 'إضافة نشاط', fields: [{ n: 'title', l: 'اسم النشاط', v: a?.title, req: 1, w: 1 }, { n: 'date', l: 'التاريخ', t: 'date', v: a?.date || today(), req: 1 }, { n: 'license_group', l: 'الترخيص المرتبط', t: 'select', v: a?.license_group, req: 1, opts: lic.map(d => [d.group_id, `${d.title}${Rules.docLevel(d) === 'expired' ? ' (منتهٍ)' : ''}`]) }, { n: 'budget', l: 'الموازنة بالريال', t: 'number', v: a?.budget }, { n: 'spent', l: 'المصروف الفعلي بالريال', t: 'number', v: a?.spent }, { n: 'notes', l: 'ملاحظات', t: 'area', v: a?.notes }],
+    run: async v => { await store.put('activities', { ...(a ? { id: a.id } : { status: 'planned' }), ...v, budget: v.budget === '' ? null : +v.budget, spent: v.spent === '' ? null : +v.spent }); return 'حُفظ النشاط.'; } }); };
+
+/* ---------- المالية ---------- */
+V.finance = db => {
+  const fs = [...db.finance].sort((a, b) => a.quarter < b.quarter ? 1 : -1), f = fs[0], r = f && Rules.ratios(f), T = +db.org.reserve_target;
+  const k = (t, v, u, lim, max, bad, sub) => h`<div><h3>${t}</h3><div class="num">${v == null ? '—' : v.toFixed(1)}<small style="font-size:18px"> ${u}</small></div><div class="bar ${bad ? 'bad' : ''}"><i style="width:${Math.min(100, (v || 0) / max * 100)}%"></i><u style="inset-inline-start:${lim / max * 100}%"></u></div><span class="${bad ? 'err' : 'mute'} small">${sub}</span></div>`;
+  return h`<div class="pad">${head('المؤشرات المالية', f ? `آخر تقرير ${qName(f.quarter)}.` : 'أدخل أرقام كل ربع لتُحسب النسب تلقائياً.', can('finance') && h`<button class="btn go" data-act="fin-new">إضافة تقرير ربعي</button>`)}
+${f ? h`<div class="kpis">${k('المصاريف الإدارية', r.admin, '%', LIMITS.admin, 50, r.admin >= LIMITS.admin, `المفضّل أقل من ${LIMITS.admin}%`)}${k('أكبر مانح من الإيرادات', r.donor, '%', LIMITS.donor, 100, r.donor >= LIMITS.donor, `المفضّل أقل من ${LIMITS.donor}%`)}${k('احتياطي الطوارئ', r.reserve, 'شهر', T, Math.max(T * 2, 6), r.reserve != null && r.reserve < T, `هدف الجمعية ${T} أشهر من المصروفات`)}</div>
+<section><h2>التقارير الربعية</h2><table class="stack"><thead><tr>${['الربع', 'الإيرادات', 'أكبر مانح', 'المصروفات', 'الإدارية', 'الاحتياطي'].map(x => h`<th>${x}</th>`)}<th></th></tr></thead><tbody>${fs.map(x => h`<tr><td data-l="الربع">${qName(x.quarter).slice(5)}</td>${[['الإيرادات', x.total_revenue], ['أكبر مانح', x.top_donor], ['المصروفات', x.total_expense], ['الإدارية', x.admin_expense], ['الاحتياطي', x.reserve]].map(([l, v]) => h`<td class="n" data-l="${l}">${fNum(v)}</td>`)}<td>${can('finance') ? h`<button class="btn sm" data-act="fin-edit" data-id="${x.id}">تعديل</button>` : ''}</td></tr>`)}</tbody></table>
+<div class="card" style="margin-top:18px"><h3>ملفات التقارير</h3>${fs.map(x => reqRow('finance', x.id, { key: 'report', title: `التقرير المالي ${qName(x.quarter)}`, c: 'financial' }))}</div></section>` : empty('لا يوجد تقرير مالي بعد.', 'خمسة أرقام تكفي: الإيرادات، أكبر مانح، المصروفات، الإدارية، والاحتياطي.')}</div>`;
+};
+const finForm = f => { const y = parse(today()).getFullYear(), qs = []; for (let i = 0; i < 8; i++) { const q = i ? quarterOf(addMonths(today().slice(0, 8) + '01', -3 * i)) : quarterOf(today()); qs.push([q, qName(q).slice(5)]); }
+  ask({ title: f ? 'تعديل التقرير' : 'تقرير مالي ربعي', intro: 'المبالغ بالريال عن الربع نفسه، والاحتياطي رصيده في نهاية الربع.', fields: [f ? null : { n: 'quarter', l: 'الربع', t: 'select', opts: qs, v: Rules.lastQuarter(), req: 1, w: 1 }, ...[['total_revenue', 'إجمالي الإيرادات'], ['top_donor', 'منها من أكبر مانح'], ['total_expense', 'إجمالي المصروفات'], ['admin_expense', 'منها مصاريف إدارية'], ['reserve', 'رصيد احتياطي الطوارئ']].map(([n, l]) => ({ n, l, t: 'number', v: f?.[n], req: 1 }))].filter(Boolean),
+    run: async v => { for (const k of ['total_revenue', 'top_donor', 'total_expense', 'admin_expense', 'reserve']) v[k] = +v[k]; if (v.top_donor > v.total_revenue) fail('مبلغ أكبر مانح يتجاوز إجمالي الإيرادات.'); if (v.admin_expense > v.total_expense) fail('المصاريف الإدارية تتجاوز إجمالي المصروفات.'); await store.put('finance', f ? { id: f.id, ...v } : v); return 'حُفظ التقرير.'; } }); };
+
+/* ---------- الحقيبة والسجل والبيانات ---------- */
+V.bag = db => { const it = Rules.bag(db);
+  return h`<div class="pad">${head('حقيبة الحوكمة', `${it.filter(i => i.ok).length} من ${it.length} بنداً مكتمل. النسبة مقياس داخلي لاكتمال المرفقات، وليست درجة التقييم الرسمية.`, h`<div class="row"><button class="btn" data-act="bag-report">تقرير الجاهزية</button><button class="btn go" data-act="bag-zip">تنزيل الحقيبة</button></div>`)}
+${Object.entries(CRITERIA).map(([k, t]) => { const x = it.filter(i => i.c === k), p = Rules.readiness(x), no = x.filter(i => !i.ok), yes = x.filter(i => i.ok); return h`<section><h2>${t}، ${p}%</h2><div class="bar" style="color:var(--mute);margin-bottom:6px"><i style="width:${p}%;background:var(--link)"></i></div>
+${no.length ? h`<ul class="list">${no.map(i => h`<li><span class="dot red"></span><div class="t"><b>${i.title}</b><small>${i.src}</small></div><span class="tag red">${i.bad || 'ناقص'}</span></li>`)}</ul>` : ''}${yes.length ? h`<details><summary>المكتمل (${yes.length})</summary><ul class="list">${yes.map(i => h`<li><span class="dot green"></span><div class="t"><b>${i.title}</b><small>${i.src}</small></div>${i.files.map(a => h`<button class="btn sm" data-act="file" data-id="${a.id}">${a.file_name ? 'الملف' : a.ref_text}</button>`)}</li>`)}</ul></details>` : ''}</section>`; })}</div>`; };
+const bagTable = it => Object.entries(CRITERIA).map(([k, t]) => { const x = it.filter(i => i.c === k); return h`<h2>${t}: ${Rules.readiness(x)}%</h2><table><thead><tr><th>البند</th><th>المصدر</th><th>الحالة</th><th>المرفق</th></tr></thead><tbody>${x.map(i => h`<tr><td>${i.title}</td><td>${i.src}</td><td>${i.ok ? 'مكتمل' : i.bad || 'ناقص'}</td><td>${i.files.map(a => a.file_name || a.ref_text).join('، ')}</td></tr>`)}</tbody></table>`; });
+async function zipBag() {
+  toast('جارٍ تجهيز الحقيبة…'); const it = Rules.bag(store.db), out = [], used = new Set(); let lost = 0;
+  for (const i of it) for (const a of i.files) if (a.file_path) { let b = null; try { b = await store.blob(a); } catch { /* يُحصى أدناه */ } if (!b) { lost++; continue; }
+    const ext = extOf(a.file_name), base = `${CRITERIA[i.c]}/${safeName(i.src)}/${safeName(i.title)}`; let n = `${base}.${ext}`; for (let k = 2; used.has(n); k++) n = `${base} ${k}.${ext}`; used.add(n); out.push({ name: n, blob: b }); }
+  const rep = letterhead(store.db.org, h`<h1>فهرس حقيبة الحوكمة</h1>${bagTable(it)}`);
+  out.unshift({ name: 'فهرس الحقيبة.html', text: '<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>فهرس الحقيبة</title><body>' + rep });
+  await saveFile(`حقيبة الحوكمة ${today()}.zip`, await makeZip(out));
+  if (lost) toast(`تعذّر جلب ${nFiles(lost)}. أعد المحاولة.`);
+}
+V.log = db => { const q = ui.log, l = db.audit.filter(a => !q || [who(a.actor, a.actor_role, a.actor_name), a.action, a.entity, a.label, a.detail].join(' ').includes(q)).slice(0, 200), T = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+  return h`<div class="pad">${head('سجل التدقيق', 'من أنجز ماذا ومتى. لا يمكن تعديل السجل أو حذفه من التطبيق.')}<label style="max-width:420px;margin-bottom:14px"><span>بحث في السجل</span><input id="log-q" type="search" value="${q}"></label>
+${l.length ? h`<table class="stack"><thead><tr><th>الوقت</th><th>المنفّذ</th><th>الإجراء</th><th>العنصر</th></tr></thead><tbody>${l.map(a => h`<tr><td data-l="الوقت" class="n">${fDate(a.at)}، ${T.format(new Date(a.at))}</td><td data-l="المنفّذ">${who(a.actor, a.actor_role, a.actor_name)}</td><td data-l="الإجراء">${a.action} ${a.entity}</td><td data-l="العنصر"><span>${a.label}${a.detail ? h`<br><small class="mute">${a.detail}</small>` : ''}</span></td></tr>`)}</tbody></table>` : empty('لا نتائج.', 'جرّب كلمة أخرى.')}</div>`; };
+const orgFields = o => [{ n: 'name', l: 'اسم الجمعية', v: o?.name, req: 1, w: 1 }, { n: 'logofile', l: 'الشعار', t: 'file', w: 1, accept: 'image/*', hint: o?.logo ? 'اترك الحقل فارغاً للإبقاء على الشعار الحالي' : 'يُستخرج لون الواجهة منه تلقائياً' }, ...(o.start_date ? [{ n: 'license_no', l: 'رقم الترخيص', v: o.license_no, req: 1 }, { n: 'license_date', l: 'تاريخ الترخيص', t: 'date', v: o.license_date, req: 1 }] : []), { n: 'supervisor', l: 'الجهة المشرفة فنياً', v: o.supervisor }, { n: 'national_no', l: 'الرقم الوطني الموحد (700)', v: o?.national_no }, { n: 'official_email', l: 'البريد الرسمي للجمعية', t: 'email', v: o?.official_email }, ...(o.start_date ? [{ n: 'start_date', l: 'بداية خطة المئة يوم', t: 'date', v: o.start_date, req: 1, hint: 'يوم استلام الترخيص' }] : []), { n: 'is_family_fund', l: 'الكيان صندوق عائلي', t: 'check', v: o?.is_family_fund, hint: 'يُستثنى من متطلب منصة نوى' }];
+const orgSave = async (v, o) => { const { logofile, ...x } = v, p = { ...o, ...x }; delete p.plan_closed_at; p.color ||= '#0f4c5c'; if (logofile) { const r = await readLogo(logofile); p.logo = r.logo; if (r.color) p.color = r.color; } await store.saveOrg(p); };
+V.org = db => { const o = db.org, adm = store.me.is_admin;
+  return h`<div class="pad">${head('بيانات الجمعية', 'تظهر في الواجهة وترويسة المحاضر والتقارير.')}
+${adm ? h`<form id="org-form" novalidate class="card"><div class="form">${orgFields(o).map(field)}${field({ n: 'color', l: 'لون الواجهة', t: 'color', v: o.color || '#0f4c5c', req: 1 })}${field({ n: 'reserve_target', l: 'هدف احتياطي الطوارئ (بالأشهر)', t: 'number', v: o.reserve_target, req: 1 })}</div><p class="err" role="alert"></p><button class="btn go" style="margin-top:18px">حفظ البيانات</button></form>` : h`<div class="card"><table><tbody>${[['الاسم', o.name], ['رقم الترخيص', o.license_no || (o.start_date ? '' : 'لم يصدر بعد')], ['الجهة المشرفة', o.supervisor], ['الرقم الوطني الموحد', o.national_no], ['بداية الخطة', fDate(o.start_date)]].map(([a, b]) => h`<tr><th>${a}</th><td>${b || 'غير مسجّل'}</td></tr>`)}</tbody></table><p class="mute small">يعدّلها مسؤول النظام.</p></div>`}
+${store.device ? h`<section><h2>النسخة الاحتياطية</h2><p style="max-width:70ch">بياناتك محفوظة في هذا المتصفح على هذا الجهاز فقط. مسح بيانات المتصفح أو نقل المجلد قد يفقدها، فنزّل نسخة احتياطية بعد كل عمل مهم.</p><div class="row" style="margin-top:12px"><button class="btn go" data-act="backup">تنزيل نسخة احتياطية</button><button class="btn" data-act="restore">استعادة نسخة</button></div></section>` : ''}
+<section><h2>الأعضاء والصلاحيات</h2>${store.device ? h`<p class="mute">هذه النسخة لمستخدم واحد. بدّل صفتك من الشريط العلوي. ليعمل الفريق معاً، اربط Supabase حسب README.md.</p>` : store.search ? h`<p class="mute" style="max-width:70ch">${adm ? 'أنت مالك الصفحة، وتبدّل صفتك من الشريط العلوي. لإشراك زميل: أضفه هنا، ثم شارك معه الصفحة من زر المشاركة بمستوى محرر ليتمكن من رفع الملفات.' : 'يسند الصلاحيات مالك الصفحة.'}</p>${adm ? h`<button class="btn" data-act="member-new" style="margin:10px 0">إضافة عضو</button>` : ''}<ul class="list">${db.profiles.map(p => h`<li><div class="t"><b>${store.names[p.id] || 'عضو'}</b></div>${adm ? h`<select id="ro-${p.id}" data-mem="${p.id}" style="width:auto" aria-label="صلاحية ${store.names[p.id] || 'العضو'}"><option value="">بلا صلاحية</option>${Object.entries(ROLES).map(([k, l]) => h`<option value="${k}" ${p.role === k ? 'selected' : ''}>${l}</option>`)}<option value="remove">إزالة من الفريق</option></select>` : h`<span class="tag">${ROLES[p.role] || 'بلا صلاحية'}</span>`}</li>`)}</ul>` : h`<ul class="list">${db.profiles.map(p => h`<li><div class="t"><b>${p.full_name || p.email}</b><small>${p.email}</small></div>${adm ? h`<label class="chk"><input type="checkbox" id="ad-${p.id}" data-mem="${p.id}" ${p.is_admin ? 'checked' : ''}><span>مسؤول النظام</span></label><select id="ro-${p.id}" data-mem="${p.id}" style="width:auto" aria-label="صلاحية ${p.full_name || p.email}"><option value="">بلا صلاحية</option>${Object.entries(ROLES).map(([k, l]) => h`<option value="${k}" ${p.role === k ? 'selected' : ''}>${l}</option>`)}</select>` : h`<span class="tag">${ROLES[p.role] || 'بلا صلاحية'}</span>`}</li>`)}</ul>`}
+<ul class="list">${[['board', 'اعتماد البوابات أو إعادتها، والفتح الاستثنائي، والاطلاع على كل شيء'], ['exec', 'رفع مرفقات الخطوات، والاجتماعات والأنشطة وإغلاقها'], ['governance', 'خزينة التراخيص والسياسات، والمحاضر، وحقيبة الحوكمة'], ['finance', 'التقارير المالية والأنشطة، والخطوات المسموحة لها فقط']].map(([k, t]) => h`<li><div class="t"><b>${ROLES[k]}</b><small>${t}</small></div></li>`)}</ul></section>
+<section><h2>إخلاء المسؤولية وملكية البيانات</h2><p style="max-width:70ch">${DISCLAIMER}</p></section></div>`; };
+const DISCLAIMER = 'مسار 100 أداة تشغيل مستقلة تستند إلى أدلة القطاع غير الربحي المرجعية. ليست منصة حكومية، ولا تصدر تراخيص رسمية، ولا تغني عن منصة نوى وغيرها من المنصات المعتمدة. جميع البيانات والحسابات والمرفقات ملك للجمعية وباسمها.';
+
+/* ---------- الدخول والإعداد ---------- */
+const gate = (o, body) => h`<div class="gate"><div class="side">${o?.logo ? h`<img src="${o.logo}" alt="">` : ''}<h1>${o?.name || 'مسار 100'}</h1><p>${o?.name ? 'منصة التأسيس والحوكمة، مسار 100' : 'من فكرة الجمعية إلى الترخيص، ثم حوكمة مستمرة. خطوة تفتح الخطوة التي تليها.'}</p></div><div class="main">${body}</div></div>`;
+const G = {
+  setup: () => gate(null, store.me?.is_admin ? h`<form id="setup" novalidate style="display:grid;gap:18px"><h2>ما اسم الجمعية؟</h2>${field({ n: 'name', l: 'اسم الجمعية', req: 1, min: 2, hint: 'يكفي الاسم المقترح، ويمكن تعديله. الشعار وبقية البيانات تضاف لاحقاً.' })}<p class="err" role="alert"></p><div class="row"><button class="btn go">ابدأ</button>${store.device ? h`<button type="button" class="btn" data-act="restore">استعادة نسخة احتياطية</button>` : ''}</div><p class="mute small">بالمتابعة توافق على الآتي: ${DISCLAIMER}</p></form>` : h`<p>ينتظر التطبيق إكمال المسؤول بيانات الجمعية.</p>${outBtn}`),
+  login: () => gate(store.brand, h`<form id="login" novalidate style="display:grid;gap:16px"><h2>${ui.signup ? 'حساب جديد' : 'تسجيل الدخول'}</h2>${ui.signup ? field({ n: 'full_name', l: 'الاسم الكامل', req: 1 }) : ''}${field({ n: 'email', l: 'البريد الإلكتروني', t: 'email', req: 1 })}${field({ n: 'password', l: 'كلمة المرور', t: 'password', req: 1, min: 8, hint: ui.signup ? '8 أحرف على الأقل' : '' })}<p class="err" role="alert"></p><div class="row"><button class="btn go">${ui.signup ? 'إنشاء الحساب' : 'دخول'}</button><button type="button" class="btn" data-act="signup">${ui.signup ? 'لدي حساب' : 'حساب جديد'}</button></div>${ui.signup ? '' : h`<button type="button" class="x" style="justify-self:start" data-act="forgot">نسيت كلمة المرور</button>`}</form>`),
+  recovery: () => gate(store.brand, h`<form id="recover" novalidate style="display:grid;gap:16px"><h2>كلمة مرور جديدة</h2>${field({ n: 'password', l: 'كلمة المرور الجديدة', t: 'password', req: 1, min: 8 })}<p class="err" role="alert"></p><button class="btn go">حفظ ودخول</button></form>`),
+  pending: () => gate(store.brand, h`<h2>حسابك بانتظار التفعيل</h2><p>يسند لك مسؤول الجمعية صلاحيتك، ثم تفتح لك المنصة.</p>${outBtn}`),
+};
+const outBtn = store.signOut ? h`<div><button class="btn" data-act="out">تسجيل الخروج</button></div>` : '';
+
+/* ---------- العرض ---------- */
+let lastRoute;
+function render() {
+  const app = $('#app');
+  if (store.state !== 'ready') { applyBrand(store.brand); app.innerHTML = G[store.state](); wire(); return; }
+  const db = store.db, o = db.org; applyBrand(o);
+  let route = location.hash.slice(1) || 'home', id; if (/^step-/.test(route)) { id = route.slice(5); route = 'step'; } if (!V[route]) route = 'home';
+  const unread = db.notifications.filter(n => !n.read_by.includes(store.me.id)).length, nav = route === 'step' || route === 'pre' ? 'path' : route;
+  const y = scrollY, opened = new Set([...document.querySelectorAll('.card[id] details[open]')].map(d => d.closest('.card').id)), key = route + id;
+  app.innerHTML = h`<header class="top">${o.logo ? h`<img src="${o.logo}" alt="">` : ''}<div><b>${o.name}</b><small>مسار 100</small></div><span class="push"></span>${store.canSwitch ? h`<label class="as"><span>أعمل بصفة</span><select id="role">${Object.entries(ROLES).map(([k, l]) => h`<option value="${k}" ${store.role === k ? 'selected' : ''}>${l}</option>`)}</select></label>` : ''}<button class="x" data-act="bell" aria-label="التنبيهات، ${unread} غير مقروء">${ic('bell')}${unread ? h`<i>${unread}</i>` : ''}</button>${!store.signOut ? '' : h`<button class="x" data-act="out" aria-label="تسجيل الخروج">${ic('out')}</button>`}</header>
+<div class="shell"><nav aria-label="الأقسام">${NAV.map(([k, l]) => h`<a href="#${k}" ${k === nav ? new Raw('aria-current="page"') : ''}>${ic(k)}${l}</a>`)}</nav><main>${V[route](db, id)}</main></div>`;
+  if (key === lastRoute) { opened.forEach(i => { const d = document.getElementById(i)?.querySelector('details'); if (d) d.open = true; }); scrollTo(0, y); } else { scrollTo(0, 0); $('nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+  lastRoute = key; wire(); drawRoad(); if (ro) { ro.disconnect(); const r = $('#road'); r && ro.observe(r); }
+}
+let rw; const ro = new ResizeObserver(e => { const w = Math.round(e[0].contentRect.width); if (w !== rw) { rw = w; drawRoad(); } });
+function wire() {
+  const on = (s, run) => { const f = $(s); if (f) f.onsubmit = e => { e.preventDefault(); submit(f, run); }; };
+  on('#setup', async v => { await orgSave(v); location.hash = 'home'; return 'أهلاً بكم. ابدأ بملف التأسيس.'; });
+  on('#org-form', async v => { await orgSave(v, store.db.org); return 'حُفظت البيانات وتحدّثت الواجهة.'; });
+  on('#login', async v => { if (!ui.signup) return store.signIn(v.email, v.password); const ok = await store.signUp(v.email, v.password, v.full_name); ui.signup = false; return ok ? 'أُنشئ الحساب.' : 'أُنشئ الحساب. أكّد بريدك من الرسالة ثم سجّل الدخول.'; });
+  on('#recover', v => store.newPassword(v.password));
+}
+const find = (t, id) => store.db[t].find(x => x.id === id);
+const A = {
+  shut: b => b.closest('dialog').close(), print: () => print(), 'paper-save': () => $('#paper').save(),
+  docs: b => { ui.docs = b.dataset.id; render(); },
+  attach: b => { const { type, id, key, title } = b.dataset; ask({ title, intro: 'أرفق ملفاً، أو اكتب رقماً مرجعياً أو رابطاً إن لم يوجد ملف.', ok: 'إرفاق', fields: [{ n: 'file', l: 'الملف', t: 'file', w: 1, hint: store.fileHint || 'حتى 25 ميجابايت' }, { n: 'ref', l: 'رقم مرجعي أو رابط', w: 1 }], run: async v => { if (!v.file && !v.ref) fail('أرفق ملفاً أو اكتب مرجعاً.'); if (v.file) checkFile(v.file); await store.attach(type, id, { key, title }, v.file, v.ref); return 'أُرفق وصُنّف في حقيبة الحوكمة.'; } }); },
+  file: async b => { const a = find('attachments', b.dataset.id); if (!a.file_path) return /^https:\/\//.test(a.ref_text) ? ask({ title: a.title, intro: h`<a href="${a.ref_text}" target="_blank" rel="noopener">${a.ref_text}</a>`, ok: 'تم', run: async () => {} }) : toast(a.ref_text); let f; try { f = await store.blob(a); } catch (e) { return toast(ERR(e)); } f ? saveFile(a.file_name, f) : toast('الملف غير متاح.'); },
+  detach: b => { const a = find('attachments', b.dataset.id); ask({ title: 'حذف المرفق', intro: `سيُحذف «${a.file_name || a.ref_text}» نهائياً.`, ok: 'حذف', danger: 1, run: async () => { await store.detach(a); return 'حُذف المرفق.'; } }); },
+  submit: b => act(() => store.submitStep(b.dataset.id), 'رُفعت الخطوة لمجلس الإدارة.'),
+  approve: b => ask({ title: 'اعتماد الخطوة', intro: 'بعد الاعتماد تُقفل المرفقات وتُفتح الخطوة التالية.', ok: 'اعتماد', fields: [{ n: 'note', l: 'ملاحظة', t: 'area' }], run: async v => { const was = Rules.closed(store.db); await store.decideStep(b.dataset.id, true, v.note); if (!was && Rules.closed(store.db)) { location.hash = 'home'; return 'أُغلقت خطة المئة يوم، وبدأت دورة الحوكمة المستمرة.'; } return 'اعتُمدت الخطوة وفُتحت التالية.'; } }),
+  return: b => ask({ title: 'إعادة للاستكمال', ok: 'إعادة', fields: [{ n: 'note', l: 'ما المطلوب استكماله؟', t: 'area', req: 1 }], run: async v => { await store.decideStep(b.dataset.id, false, v.note); return 'أُعيدت الخطوة.'; } }),
+  early: b => ask({ title: 'فتح استثنائي', intro: 'يسمح ببدء العمل ورفع المرفقات قبل اعتماد السابقة، ويُسجّل السبب. يبقى الاعتماد بالتسلسل.', ok: 'فتح', fields: [{ n: 'reason', l: 'السبب', t: 'area', req: 1 }], run: async v => { await store.openEarly(b.dataset.id, v.reason); return 'فُتحت الخطوة استثنائياً.'; } }),
+  tpl: b => { const t = TEMPLATES[b.dataset.id]; paper(t.title, t.body(store.db.org), 'مسودة استرشادية من إعداد مسار 100، وليست نموذجاً رسمياً. راجعها قبل الاعتماد.'); },
+  'doc-new': () => docForm(), 'doc-renew': b => docForm(find('documents', b.dataset.id)),
+  'meeting-new': () => meetingForm(), 'meeting-edit': b => meetingForm(find('meetings', b.dataset.id)), 'activity-new': () => activityForm(), 'activity-edit': b => activityForm(find('activities', b.dataset.id)),
+  'meeting-held': b => act(() => store.put('meetings', { id: b.dataset.id, status: 'held' }), 'فُتحت خانات المرفقات الإلزامية.'), 'activity-held': b => act(() => store.put('activities', { id: b.dataset.id, status: 'done' }), 'فُتحت خانات المرفقات الإلزامية.'),
+  'meeting-close': b => act(() => store.put('meetings', { id: b.dataset.id, status: 'closed' }), 'أُغلق الاجتماع وأُرشفت مرفقاته.'), 'activity-close': b => act(() => store.put('activities', { id: b.dataset.id, status: 'closed' }), 'أُغلق النشاط وأُرشفت مرفقاته.'),
+  'meeting-del': b => delAsk('meetings', b.dataset.id), 'activity-del': b => delAsk('activities', b.dataset.id),
+  minutes: b => { const m = find('meetings', b.dataset.id); paper(`محضر ${m.title}`, minutesPaper(m)); },
+  'fin-new': () => finForm(), 'fin-edit': b => finForm(find('finance', b.dataset.id)),
+  'bag-report': () => { const it = Rules.bag(store.db); paper('تقرير جاهزية الحوكمة', h`<h1>تقرير جاهزية الحوكمة: ${Rules.readiness(it)}%</h1>${bagTable(it)}`, 'النسبة مقياس داخلي لاكتمال المرفقات في مسار 100، وليست درجة التقييم الرسمية.'); }, 'bag-zip': () => zipBag().catch(e => toast(ERR(e))),
+  bell: () => { const l = [...store.db.notifications].sort((a, b) => a.at < b.at ? 1 : -1).slice(0, 30), d = $('#dlg'); d.innerHTML = h`<div class="in"><div class="row"><h2 id="dlg-t">التنبيهات</h2><button class="x push" data-act="shut" aria-label="إغلاق">${ic('x')}</button></div>${l.length ? h`<ul class="list">${l.map(n => h`<li><span class="dot ${n.level}"></span><div class="t"><b>${n.title}</b><small>${n.sub}</small></div><a class="btn sm" href="#${n.go}" data-act="shut">افتح</a></li>`)}</ul>` : empty('لا تنبيهات.', 'ستظهر هنا مواعيد التجديد والاجتماعات.')}</div>`; d.showModal(); act(() => store.markRead()); },
+  backup: async () => { try { toast('جارٍ تجهيز النسخة…'); await saveFile(`نسخة مسار 100 ${today()}.json`, await store.backup()); toast('نُزّلت النسخة الاحتياطية.'); } catch (e) { toast(ERR(e)); } },
+  restore: () => ask({ title: 'استعادة نسخة احتياطية', intro: 'تحل النسخة محل كل البيانات الموجودة الآن على هذا الجهاز.', ok: 'استعادة', danger: 1, fields: [{ n: 'file', l: 'ملف النسخة', t: 'file', w: 1, req: 1, accept: '.json' }], run: async v => { await store.restore(v.file); return 'استُعيدت البيانات.'; } }),
+  applied: () => { const o = store.db.org; ask({ title: 'تقديم طلب التأسيس', fields: [{ n: 'applied_at', l: 'تاريخ اكتمال الطلب', t: 'date', v: o.applied_at || today(), req: 1, w: 1, hint: 'تاريخ قيد الطلب مكتملاً لدى المركز، ومنه تُحسب مدة الستين يوماً' }], run: async v => { if (v.applied_at > today()) fail('التاريخ لم يحن بعد.'); await orgSave(v, o); return 'سُجّل التقديم.'; } }); },
+  licensed: () => { const o = store.db.org; if (!can('vault')) return toast('سجّل الترخيص بصفة المدير التنفيذي أو مسؤول الحوكمة.');
+    ask({ title: 'تسجيل الترخيص', intro: 'يُفتح مسار المئة يوم، ويُقفل ملف التأسيس، ويُحفظ الترخيص في الخزينة.', ok: 'ابدأ المئة يوم', fields: [{ n: 'license_no', l: 'رقم الترخيص', req: 1 }, { n: 'supervisor', l: 'الجهة المشرفة فنياً', v: o.supervisor, req: 1 }, { n: 'license_date', l: 'تاريخ إصدار الترخيص', t: 'date', v: today(), req: 1 }, { n: 'due_date', l: 'تاريخ انتهاء الترخيص', t: 'date', v: addMonths(today(), 12 * LICENSE_YEARS), req: 1, hint: 'مدة الترخيص خمس سنوات. طابقه مع المكتوب في الترخيص' }, { n: 'start_date', l: 'يوم استلام الترخيص', t: 'date', v: today(), req: 1, hint: 'اليوم الأول في الخطة' }, { n: 'file', l: 'نسخة الترخيص', t: 'file', hint: store.fileHint }],
+      run: async v => { const { file, due_date, ...p } = v; if (p.license_date > today() || p.start_date > today()) fail('التاريخ لم يحن بعد.'); if (p.start_date < p.license_date) fail('يوم الاستلام قبل تاريخ الإصدار.'); if (due_date <= p.license_date) fail('تاريخ الانتهاء قبل تاريخ الإصدار.'); if (file) checkFile(file);
+        await orgSave(p, o); location.hash = 'home';
+        try {
+          const id = await store.put('documents', { type: 'license', title: 'ترخيص الجمعية', ref_no: p.license_no, issuer: 'المركز الوطني لتنمية القطاع غير الربحي', issue_date: p.license_date, due_date, due_kind: 'expiry', criterion: 'compliance', meeting_id: null });
+          if (file) { await store.attach('document', id, { key: 'file', title: 'ترخيص الجمعية' }, file); if (store.canAttach('step', 's11')) await store.attach('step', 's11', STEPS[0].reqs[0], file); }
+        } catch (e) { return `بدأت الخطة، لكن لم يكتمل حفظ الترخيص في الخزينة. أضفه منها. (${ERR(e)})`; }
+        return 'مبارك الترخيص. بدأ اليوم الأول.'; } });
+    $('#f-license_date').onchange = e => { if (e.target.value) $('#f-due_date').value = addMonths(e.target.value, 12 * LICENSE_YEARS); }; },
+  'member-new': () => {
+    ask({ title: 'إضافة عضو', intro: 'ابحث باسم زميل في مساحة Claude نفسها.', ok: 'إضافة', fields: [{ n: 'q', l: 'الاسم', w: 1, req: 1 }, { n: 'pick', l: 'النتيجة', t: 'select', opts: [['', 'اكتب الاسم أولاً']], req: 1 }, { n: 'role', l: 'الصلاحية', t: 'select', opts: Object.entries(ROLES), req: 1 }], run: async v => { await store.setMember(v.pick, v.role); return 'أُضيف العضو. شارك معه الصفحة ليدخل.'; } });
+    $('#f-q').oninput = async e => { const l = await store.search(e.target.value.trim()), s = $('#f-pick'); if (s) s.innerHTML = l.length ? h`${l.filter(p => !p.isMe).map(p => h`<option value="${p.id}">${p.name}</option>`)}` : h`<option value="">لا نتائج</option>`; };
+  },
+  signup: () => { ui.signup = !ui.signup; render(); }, out: () => act(() => store.signOut()),
+  forgot: () => ask({ title: 'استعادة كلمة المرور', ok: 'إرسال الرابط', fields: [{ n: 'email', l: 'البريد الإلكتروني', t: 'email', req: 1, w: 1 }], run: async v => { await store.resetPassword(v.email); return 'إن كان البريد مسجّلاً فستصله رسالة الاستعادة.'; } }),
+};
+const delAsk = (t, id) => ask({ title: 'حذف', intro: `سيُحذف «${find(t, id).title}» مع مرفقاته نهائياً.`, ok: 'حذف', danger: 1, run: async () => { await store.del(t, id); return 'تم الحذف.'; } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) A[b.dataset.act](b); });
+document.addEventListener('change', e => {
+  const t = e.target; if (t.id === 'role') { store.setRole(t.value); render(); }
+  if (t.dataset.mem) { const id = t.dataset.mem; act(() => store.setMember(id, document.getElementById('ro-' + id).value, document.getElementById('ad-' + id)?.checked), 'حُدّثت الصلاحية.'); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'log-q') { ui.log = e.target.value; const p = e.target.selectionStart; render(); const i = $('#log-q'); i.focus(); i.setSelectionRange(p, p); } });
+addEventListener('hashchange', render);
+let typed = false; /* لا يُعاد الرسم فوق نموذج قيد التعبئة عند وصول تغيير من جهاز آخر */
+document.addEventListener('input', e => { if (e.target.closest('#setup,#org-form')) typed = true; });
+store.onchange = live => { if (!live || !(typed && $('#setup,#org-form')) && document.activeElement?.id !== 'log-q') { typed = false; render(); } };
+const hot = window.claude?.hot;
+hot?.snapshot(() => { const f = $('#setup,#org-form'); return { f: f && typed ? Object.fromEntries([...f.elements].filter(e => e.id && e.type !== 'file').map(e => [e.id, e.type === 'checkbox' ? e.checked : e.value])) : null }; });
+const restore = d => { if (d?.f) for (const [k, v] of Object.entries(d.f)) { const e = document.getElementById(k); if (e) { typeof v === 'boolean' ? e.checked = v : e.value = v; typed = true; } } };
+store.init().then(() => { render(); hot?.ready ? hot.ready(restore) : restore(hot?.data); }).catch(e => { $('#app').innerHTML = h`<p class="boot">${ERR(e)}</p>`; });
+</script>
 </body>
 </html>
-
